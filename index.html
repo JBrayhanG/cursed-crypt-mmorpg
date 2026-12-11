@@ -194,7 +194,6 @@
 
     .passive-box strong { color: var(--gold); }
 
-    /* Escenario Idle animado */
     .stage-wrap {
       position: relative;
       border-radius: 12px;
@@ -326,7 +325,6 @@
     </div>
 
     <div class="layout">
-      <!-- Columna izquierda -->
       <div>
         <div class="card">
           <h2 id="hCreate">Creación y Personalización</h2>
@@ -401,7 +399,6 @@
         </div>
       </div>
 
-      <!-- Columna derecha -->
       <div>
         <div class="card">
           <h2 id="hFarm">Farmeo por Zona y Dificultad</h2>
@@ -410,67 +407,4 @@
             <select id="zoneSelect" onchange="changeZone(this.value)">
               <option value="1">Zona I: Atrio de los Cirios (Nv. 1–40)</option>
               <option value="41">Zona II: Osario del Silencio (Nv. 41–80)</option>
-              <option value="81">Zona III: Catacumbas de Sangre (Nv. 81–140)</option>
-              <option value="141">Zona IV: Abismo del Penitente (Nv. 141–200)</option>
-            </select>
-
-            <select id="diffSelect" onchange="changeDiff(this.value)">
-              <option value="normal">Dificultad: Normal (1.0x)</option>
-              <option value="nightmare">Dificultad: Pesadilla (1.6x)</option>
-              <option value="abyssal">Dificultad: Abisal (2.4x)</option>
-            </select>
-
-            <button onclick="stepZoneLevel()" id="btnLvlUp">Nivel Zona +1</button>
-          </div>
-
-          <div class="stage-wrap">
-            <canvas id="stageCanvas" width="880" height="385"></canvas>
-            <div class="stage-hud">
-              <div class="hp-row">
-                <div>
-                  <strong id="allyName">Kaelen</strong> <span id="allyStats" style="color:var(--muted);font-size:0.8rem;"></span>
-                  <div class="bar"><div class="bar-fill ally" id="allyHpBar"></div></div>
-                </div>
-                <div>
-                  <strong id="mobName">Centinela Nv.1</strong> <span id="mobStats" style="color:var(--muted);font-size:0.8rem;"></span>
-                  <div class="bar"><div class="bar-fill" id="mobHpBar"></div></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="btn-row">
-            <button class="primary" onclick="combatTick()" id="btnStrike">Atacar / Farmear</button>
-            <button class="skill" onclick="useClassSkill()" id="btnSkill">Habilidad de Clase</button>
-            <button class="danger" onclick="summonRaid()" id="btnRaid">Invocar Raid</button>
-            <button onclick="duelPvp()" id="btnPvp">Duelo PvP</button>
-          </div>
-        </div>
-
-        <div class="two-col">
-          <div class="card">
-            <h2 id="hGear">Equipo Base y Botín (Nv. 1–200)</h2>
-            <div id="equippedSummary" style="font-size:0.86rem;margin-bottom:10px;color:var(--muted);"></div>
-            <div class="list" id="bagList"></div>
-          </div>
-
-          <div class="card">
-            <h2 id="hMarket">Comercio Entre Jugadores (2P · Comisión)</h2>
-            <div class="list" id="marketList"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2 id="hLog">Crónica de Cursed Crypt</h2>
-          <div class="log" id="logBox"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const SAVE_KEY = "cursed_crypt_mmorpg_v2";
-
-    const CLASSES = {
-      flagellant: {
-        es: "Flagelante", en
+              <option value="81">Zona III: Catacumbas de Sangre (Nv.
