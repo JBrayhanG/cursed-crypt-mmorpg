@@ -3,15 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cursed Crypt — Dark MMORPG</title>
+  <title>Cursed Crypt — Dark Idle MMORPG</title>
   <style>
     :root {
-      --bg: #08070c;
-      --panel: #121019;
-      --panel-2: #191624;
-      --border: #2c263b;
+      --bg: #07060b;
+      --panel: rgba(16, 13, 24, 0.92);
+      --panel-2: #1a1626;
+      --border: #2e2740;
+      --border-gold: rgba(212, 175, 55, 0.45);
       --text: #f5f2eb;
-      --muted: #a199b3;
+      --muted: #a39bb5;
       --gold: #d4af37;
       --crimson: #b91c1c;
       --excelente: #38bdf8;
@@ -25,15 +26,18 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #1f172e 0%, var(--bg) 65%);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(127, 29, 29, 0.16) 0%, transparent 52%),
+        radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
+        var(--bg);
       color: var(--text);
       line-height: 1.5;
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 18px 20px 48px;
+      padding: 18px 20px 56px;
     }
 
     header {
@@ -42,32 +46,37 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 14px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
     .brand h1 {
       margin: 0;
       font-size: 1.45rem;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      text-shadow: 0 2px 14px rgba(212, 175, 55, 0.22);
     }
 
     .brand p {
-      margin: 2px 0 0;
-      font-size: 0.85rem;
+      margin: 3px 0 0;
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
     .top-actions {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       align-items: center;
     }
 
     select, input, button {
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--panel-2);
@@ -75,93 +84,156 @@
       padding: 8px 12px;
     }
 
-    button { cursor: pointer; transition: border-color 0.15s ease; }
-    button:hover { border-color: var(--gold); }
-    button.primary { background: var(--gold); color: #09080c; font-weight: 700; border-color: var(--gold); }
-    button.danger { background: rgba(185, 28, 28, 0.22); border-color: var(--crimson); color: #fecaca; }
+    button {
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.14);
+    }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary {
+      background: linear-gradient(180deg, #e2c04d 0%, #c29b27 100%);
+      color: #09080c;
+      font-weight: 700;
+      border-color: var(--gold);
+    }
+    button.danger {
+      background: linear-gradient(180deg, rgba(185, 28, 28, 0.34) 0%, rgba(127, 29, 29, 0.24) 100%);
+      border-color: var(--crimson);
+      color: #fecaca;
+    }
+    button.skill {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.2) 0%, rgba(2, 132, 199, 0.12) 100%);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+      font-weight: 600;
+    }
 
     .hud {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
-      margin: 18px 0;
+      margin: 16px 0 18px;
     }
 
     .hud-box {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 12px 14px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .hud-box span { display: block; font-size: 0.76rem; color: var(--muted); }
-    .hud-box strong { font-size: 1.12rem; color: var(--gold); }
+    .hud-box::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.45), transparent);
+    }
+
+    .hud-box span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .hud-box strong { font-size: 1.15rem; color: var(--gold); }
 
     .layout {
       display: grid;
-      grid-template-columns: 350px 1fr;
+      grid-template-columns: 340px 1fr;
       gap: 18px;
     }
 
-    @media (max-width: 940px) {
+    @media (max-width: 960px) {
       .layout { grid-template-columns: 1fr; }
     }
 
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 18px;
       margin-bottom: 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
     }
 
     .card h2 {
       margin: 0 0 12px;
-      font-size: 1.06rem;
+      font-size: 1.04rem;
+      letter-spacing: 0.02em;
+      color: #efe9d8;
       border-bottom: 1px solid var(--border);
       padding-bottom: 8px;
     }
 
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .field select, .field input {
-      width: 100%;
-    }
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .field select, .field input { width: 100%; }
 
     .avatar-preview {
       display: flex;
       align-items: center;
       gap: 14px;
-      background: #0c0a12;
+      background: #0b0911;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
       margin-bottom: 12px;
     }
 
-    .combat-box {
-      background: #0c0a12;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 14px;
+    .passive-box {
+      background: #0b0911;
+      border: 1px solid var(--border-gold);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .passive-box strong { color: var(--gold); }
+
+    /* Escenario Idle animado */
+    .stage-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-gold);
+      background: #07060a;
+      margin-bottom: 12px;
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.75);
+    }
+
+    #stageCanvas {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 7;
+      display: block;
+    }
+
+    .stage-hud {
+      padding: 12px 14px;
+      background: #0c0a13;
+      border-top: 1px solid var(--border);
+    }
+
+    .hp-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .hp-row { grid-template-columns: 1fr; gap: 6px; }
     }
 
     .bar {
-      height: 10px;
+      height: 9px;
       background: #231e30;
       border-radius: 999px;
       overflow: hidden;
-      margin: 6px 0 12px;
+      margin-top: 5px;
     }
 
     .bar-fill {
@@ -172,7 +244,7 @@
     }
 
     .bar-fill.ally {
-      background: linear-gradient(90deg, #0369a1, #38bdf8);
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
     }
 
     .btn-row {
@@ -183,7 +255,7 @@
 
     .two-col {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
       gap: 16px;
     }
 
@@ -191,20 +263,20 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 290px;
+      max-height: 295px;
       overflow-y: auto;
     }
 
     .row-item {
       background: var(--panel-2);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 10px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
     }
 
     .r-comun { color: var(--comun); }
@@ -213,11 +285,11 @@
     .r-excelente { color: var(--excelente); font-weight: 700; }
 
     .log {
-      background: #0c0a12;
+      background: #0b0911;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      max-height: 140px;
+      border-radius: 9px;
+      padding: 10px 12px;
+      max-height: 145px;
       overflow-y: auto;
       font-size: 0.82rem;
       color: var(--muted);
@@ -230,8 +302,8 @@
   <div class="container">
     <header>
       <div class="brand">
-        <h1>CURSED CRYPT · MMORPG</h1>
-        <p id="uiSubtitle">Cripta oscura · 5 Clases · Farmeo por zona y dificultad · Nv. 1–200</p>
+        <h1>CURSED CRYPT</h1>
+        <p id="uiSubtitle">Cripta gótica · 5 Clases · Farmeo por zona y dificultad · Nv. 1–200</p>
       </div>
       <div class="top-actions">
         <select id="langSelect" onchange="setLang(this.value)">
@@ -240,6 +312,7 @@
         </select>
         <button onclick="toggleAuto()" id="btnAuto">Auto-Farmeo: ON</button>
         <button class="primary" onclick="addDiamonds()" id="btnShop">+50 Diamantes de Sangre</button>
+        <button onclick="resetSave()" id="btnReset">Reiniciar</button>
       </div>
     </header>
 
@@ -247,13 +320,13 @@
       <div class="hud-box"><span id="lblHero">Portador</span><strong id="hudName">Kaelen</strong></div>
       <div class="hud-box"><span id="lblClass">Clase / Facción</span><strong id="hudClass">Flagelante</strong></div>
       <div class="hud-box"><span id="lblZone">Zona y Nv. (1–200)</span><strong id="hudZone">Nv. 1</strong></div>
-      <div class="hud-box"><span id="lblPower">Poder Total</span><strong id="hudPower">18</strong></div>
-      <div class="hud-box"><span id="lblDiamonds">Diamantes de Sangre</span><strong id="hudDiamonds">30</strong></div>
+      <div class="hud-box"><span id="lblPower">Poder Total</span><strong id="hudPower">36</strong></div>
+      <div class="hud-box"><span id="lblDiamonds">Diamantes de Sangre</span><strong id="hudDiamonds">44</strong></div>
       <div class="hud-box"><span id="lblPvp">Rating PvP</span><strong id="hudPvp">1000</strong></div>
     </div>
 
     <div class="layout">
-      <!-- Columna izquierda: Creación y personalización -->
+      <!-- Columna izquierda -->
       <div>
         <div class="card">
           <h2 id="hCreate">Creación y Personalización</h2>
@@ -282,6 +355,8 @@
               <option value="nightstalker">5. Acechador Nocturno (Dagas · Agilidad)</option>
             </select>
           </div>
+
+          <div class="passive-box" id="classPassiveBox"></div>
 
           <div class="field">
             <label for="hairColor" id="lblHair">Color de cabello</label>
@@ -316,9 +391,17 @@
             Aplicar y Equipar Base
           </button>
         </div>
+
+        <div class="card">
+          <h2 id="hAltar">Altar de Mejoras (Diamantes)</h2>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button onclick="upgradeStat('pwr')" id="btnUpPwr">Forjar Poder (+6) · Costo: 10 ◆</button>
+            <button onclick="upgradeStat('hp')" id="btnUpHp">Consagrar Vitalidad (+25 HP) · Costo: 10 ◆</button>
+          </div>
+        </div>
       </div>
 
-      <!-- Columna derecha: Farmeo, Zonas/Dificultad, Equipo, Comercio y Crónica -->
+      <!-- Columna derecha -->
       <div>
         <div class="card">
           <h2 id="hFarm">Farmeo por Zona y Dificultad</h2>
@@ -340,15 +423,25 @@
             <button onclick="stepZoneLevel()" id="btnLvlUp">Nivel Zona +1</button>
           </div>
 
-          <div class="combat-box">
-            <div><strong id="mobName">Acólito de Ceniza</strong> <span id="mobStats" style="color:var(--muted);font-size:0.84rem;"></span></div>
-            <div class="bar"><div class="bar-fill" id="mobHpBar"></div></div>
-            <div><strong id="allyName">Kaelen</strong> <span id="allyStats" style="color:var(--muted);font-size:0.84rem;"></span></div>
-            <div class="bar"><div class="bar-fill ally" id="allyHpBar"></div></div>
+          <div class="stage-wrap">
+            <canvas id="stageCanvas" width="880" height="385"></canvas>
+            <div class="stage-hud">
+              <div class="hp-row">
+                <div>
+                  <strong id="allyName">Kaelen</strong> <span id="allyStats" style="color:var(--muted);font-size:0.8rem;"></span>
+                  <div class="bar"><div class="bar-fill ally" id="allyHpBar"></div></div>
+                </div>
+                <div>
+                  <strong id="mobName">Centinela Nv.1</strong> <span id="mobStats" style="color:var(--muted);font-size:0.8rem;"></span>
+                  <div class="bar"><div class="bar-fill" id="mobHpBar"></div></div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="btn-row">
             <button class="primary" onclick="combatTick()" id="btnStrike">Atacar / Farmear</button>
+            <button class="skill" onclick="useClassSkill()" id="btnSkill">Habilidad de Clase</button>
             <button class="danger" onclick="summonRaid()" id="btnRaid">Invocar Raid</button>
             <button onclick="duelPvp()" id="btnPvp">Duelo PvP</button>
           </div>
@@ -362,7 +455,7 @@
           </div>
 
           <div class="card">
-            <h2 id="hMarket">Comercio Entre Jugadores (Comisión Dinámica)</h2>
+            <h2 id="hMarket">Comercio Entre Jugadores (2P · Comisión)</h2>
             <div class="list" id="marketList"></div>
           </div>
         </div>
@@ -376,452 +469,8 @@
   </div>
 
   <script>
+    const SAVE_KEY = "cursed_crypt_mmorpg_v2";
+
     const CLASSES = {
-      flagellant: { es: "Flagelante", en: "Flagellant", weaponEs: "Látigo Sacrifical", weaponEn: "Sacrificial Whip", armorEs: "Hábito de Cilicio", armorEn: "Haircloth Vestment", basePwr: 14, baseHp: 110 },
-      inquisitor: { es: "Inquisidor", en: "Inquisitor", weaponEs: "Maza Sacra", weaponEn: "Sacred Mace", armorEs: "Cota del Credo", armorEn: "Creed Mail", basePwr: 13, baseHp: 120 },
-      gravekeeper: { es: "Sepulturero", en: "Gravekeeper", weaponEs: "Guadaña de Fosa", weaponEn: "Pit Scythe", armorEs: "Abrigo de Tierra", armorEn: "Grave Coat", basePwr: 15, baseHp: 145 },
-      weaver: { es: "Tejedor de Ceniza", en: "Ash Weaver", weaponEs: "Báculo de Pavesa", weaponEn: "Cinder Staff", armorEs: "Manto de Ceniza", armorEn: "Ash Shroud", basePwr: 16, baseHp: 95 },
-      nightstalker: { es: "Acechador Nocturno", en: "Nightstalker", weaponEs: "Dagas de Umbra", weaponEn: "Umbral Daggers", armorEs: "Tabardo Sombrío", armorEn: "Shadow Tabard", basePwr: 15, baseHp: 105 }
-    };
-
-    const DIFFS = {
-      normal: { mult: 1.0, dropBonus: 0.0, es: "Normal", en: "Normal" },
-      nightmare: { mult: 1.6, dropBonus: 0.14, es: "Pesadilla", en: "Nightmare" },
-      abyssal: { mult: 2.4, dropBonus: 0.28, es: "Abisal", en: "Abyssal" }
-    };
-
-    const RARITIES = [
-      { id: "comun", es: "Común", en: "Common", mult: 1.0, fee: 0.02, cls: "r-comun" },
-      { id: "raro", es: "Raro", en: "Rare", mult: 1.35, fee: 0.035, cls: "r-raro" },
-      { id: "epico", es: "Épico", en: "Epic", mult: 1.8, fee: 0.05, cls: "r-epico" },
-      { id: "excelente", es: "Excelente", en: "Excellent", mult: 2.5, fee: 0.07, cls: "r-excelente" }
-    ];
-
-    let lang = "es";
-    let autoFarm = true;
-
-    const state = {
-      name: "Kaelen",
-      classKey: "flagellant",
-      hair: "#e2e8f0",
-      size: "standard",
-      trait: "scar",
-      zoneLvl: 1,
-      diffKey: "normal",
-      diamonds: 30,
-      pvp: 1000,
-      hp: 110,
-      maxHp: 110,
-      mobName: "Acólito de Ceniza",
-      mobHp: 45,
-      mobMaxHp: 45,
-      isRaid: false,
-      equipped: { weapon: null, armor: null },
-      bag: [],
-      market: []
-    };
-
-    function log(msg) {
-      const box = document.getElementById("logBox");
-      const p = document.createElement("p");
-      p.textContent = "• " + msg;
-      box.prepend(p);
-    }
-
-    function feeRate(level, rarityId) {
-      const r = RARITIES.find(x => x.id === rarityId) || RARITIES[0];
-      const lvlFactor = (Math.min(200, Math.max(1, level)) / 200) * 0.02;
-      return Math.min(0.10, r.fee + lvlFactor);
-    }
-
-    function createItem(slot, level, rarityId, customName = null) {
-      const lvl = Math.min(200, Math.max(1, level));
-      const rar = RARITIES.find(r => r.id === rarityId) || RARITIES[0];
-      const c = CLASSES[state.classKey];
-      const defaultName = slot === "weapon"
-        ? (lang === "es" ? c.weaponEs : c.weaponEn)
-        : (lang === "es" ? c.armorEs : c.armorEn);
-      return {
-        id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-        name: customName || defaultName,
-        slot,
-        rarityId: rar.id,
-        level: lvl,
-        power: Math.max(4, Math.round((7 + lvl * 3.1) * rar.mult)),
-        price: Math.max(5, Math.round((5 + lvl * 1.15) * rar.mult))
-      };
-    }
-
-    function totalPower() {
-      const c = CLASSES[state.classKey];
-      const w = state.equipped.weapon ? state.equipped.weapon.power : 0;
-      const a = state.equipped.armor ? state.equipped.armor.power : 0;
-      return c.basePwr + w + a + state.zoneLvl * 2;
-    }
-
-    function setLang(newLang) {
-      lang = newLang;
-      const isEs = lang === "es";
-      document.getElementById("uiSubtitle").textContent = isEs
-        ? "Cripta oscura · 5 Clases · Farmeo por zona y dificultad · Nv. 1–200"
-        : "Dark crypt · 5 Classes · Zone & difficulty farming · Lv. 1–200";
-      document.getElementById("lblHero").textContent = isEs ? "Portador" : "Bearer";
-      document.getElementById("lblClass").textContent = isEs ? "Clase / Facción" : "Class / Faction";
-      document.getElementById("lblZone").textContent = isEs ? "Zona y Nv. (1–200)" : "Zone & Lv. (1–200)";
-      document.getElementById("lblPower").textContent = isEs ? "Poder Total" : "Total Power";
-      document.getElementById("lblDiamonds").textContent = isEs ? "Diamantes de Sangre" : "Blood Diamonds";
-      document.getElementById("lblPvp").textContent = isEs ? "Rating PvP" : "PvP Rating";
-      document.getElementById("hCreate").textContent = isEs ? "Creación y Personalización" : "Character Creation & Customization";
-      document.getElementById("lblNameInput").textContent = isEs ? "Nombre del personaje" : "Character Name";
-      document.getElementById("lblClassSelect").textContent = isEs ? "Clase / Facción (5 Clases)" : "Class / Faction (5 Classes)";
-      document.getElementById("lblHair").textContent = isEs ? "Color de cabello" : "Hair Color";
-      document.getElementById("lblSize").textContent = isEs ? "Tamaño / Complexión" : "Size / Build";
-      document.getElementById("lblTrait").textContent = isEs ? "Rasgo distintivo" : "Distinctive Trait";
-      document.getElementById("btnSaveChar").textContent = isEs ? "Aplicar y Equipar Base" : "Apply & Equip Starter";
-      document.getElementById("hFarm").textContent = isEs ? "Farmeo por Zona y Dificultad" : "Zone & Difficulty Farming";
-      document.getElementById("btnStrike").textContent = isEs ? "Atacar / Farmear" : "Attack / Farm";
-      document.getElementById("btnRaid").textContent = isEs ? "Invocar Raid" : "Summon Raid";
-      document.getElementById("btnPvp").textContent = isEs ? "Duelo PvP" : "PvP Duel";
-      document.getElementById("hGear").textContent = isEs ? "Equipo Base y Botín (Nv. 1–200)" : "Starter Gear & Loot (Lv. 1–200)";
-      document.getElementById("hMarket").textContent = isEs ? "Comercio Entre Jugadores (Comisión Dinámica)" : "Player Trade (Dynamic Fee)";
-      document.getElementById("hLog").textContent = isEs ? "Crónica de Cursed Crypt" : "Cursed Crypt Chronicle";
-      document.getElementById("btnAuto").textContent = autoFarm
-        ? (isEs ? "Auto-Farmeo: ON" : "Auto-Farm: ON")
-        : (isEs ? "Auto-Farmeo: OFF" : "Auto-Farm: OFF");
-      spawnMob(state.isRaid);
-      render();
-    }
-
-    function updateCustom() {
-      state.name = (document.getElementById("charName").value || "Kaelen").trim();
-      state.classKey = document.getElementById("charClass").value;
-      state.hair = document.getElementById("hairColor").value;
-      state.size = document.getElementById("bodySize").value;
-      state.trait = document.getElementById("charTrait").value;
-      drawAvatar();
-      render();
-    }
-
-    function applyClassPreset() {
-      updateCustom();
-      confirmCharacter();
-    }
-
-    function confirmCharacter() {
-      const c = CLASSES[state.classKey];
-      state.maxHp = c.baseHp + state.zoneLvl * 8;
-      state.hp = state.maxHp;
-      state.equipped.weapon = createItem("weapon", state.zoneLvl, "comun");
-      state.equipped.armor = createItem("armor", state.zoneLvl, "comun");
-      log(
-        lang === "es"
-          ? `${state.name} configurado como ${c.es} con equipo base de Nv.${state.zoneLvl}.`
-          : `${state.name} set as ${c.en} with Lv.${state.zoneLvl} starter gear.`
-      );
-      render();
-    }
-
-    function drawAvatar() {
-      const cv = document.getElementById("avatarCanvas");
-      const g = cv.getContext("2d");
-      g.clearRect(0, 0, cv.width, cv.height);
-
-      const scaleX = state.size === "slender" ? 0.85 : state.size === "massive" ? 1.15 : 1.0;
-      const scaleY = state.size === "massive" ? 1.06 : 1.0;
-      const w = 32 * scaleX;
-      const h = 44 * scaleY;
-      const x = (cv.width - w) / 2;
-      const y = 32;
-
-      // Cuerpo / túnica
-      g.fillStyle = "#292338";
-      g.fillRect(x, y, w, h);
-
-      // Cabeza
-      g.fillStyle = "#e8dfd1";
-      g.beginPath();
-      g.arc(cv.width / 2, 22, 11, 0, Math.PI * 2);
-      g.fill();
-
-      // Cabello
-      g.fillStyle = state.hair;
-      g.beginPath();
-      g.arc(cv.width / 2, 19, 11.5, Math.PI, 0);
-      g.fill();
-
-      // Rasgos
-      if (state.trait === "ash_eyes") {
-        g.fillStyle = "#38bdf8";
-        g.fillRect(cv.width / 2 - 5, 21, 3, 2);
-        g.fillRect(cv.width / 2 + 2, 21, 3, 2);
-      } else if (state.trait === "blood_mark") {
-        g.fillStyle = "#dc2626";
-        g.fillRect(cv.width / 2 + 4, 18, 3, 7);
-      } else if (state.trait === "scar") {
-        g.strokeStyle = "#991b1b";
-        g.beginPath();
-        g.moveTo(cv.width / 2 - 4, 18);
-        g.lineTo(cv.width / 2 + 1, 26);
-        g.stroke();
-      }
-    }
-
-    function changeZone(val) {
-      state.zoneLvl = Math.min(200, Math.max(1, parseInt(val, 10) || 1));
-      spawnMob(false);
-      render();
-    }
-
-    function changeDiff(val) {
-      if (DIFFS[val]) {
-        state.diffKey = val;
-        spawnMob(false);
-        render();
-      }
-    }
-
-    function stepZoneLevel() {
-      if (state.zoneLvl < 200) {
-        state.zoneLvl++;
-        document.getElementById("zoneSelect").value =
-          state.zoneLvl <= 40 ? "1" : state.zoneLvl <= 80 ? "41" : state.zoneLvl <= 140 ? "81" : "141";
-        spawnMob(false);
-        render();
-      }
-    }
-
-    function spawnMob(raid) {
-      state.isRaid = raid;
-      const d = DIFFS[state.diffKey];
-      const raidMult = raid ? 3.0 : 1.0;
-      state.mobMaxHp = Math.max(25, Math.round((30 + state.zoneLvl * 22) * d.mult * raidMult));
-      state.mobHp = state.mobMaxHp;
-      state.mobName = raid
-        ? (lang === "es" ? `Señor de la Cripta (${d.es})` : `Crypt Lord (${d.en})`)
-        : (lang === "es" ? `Centinela Nv.${state.zoneLvl} (${d.es})` : `Sentinel Lv.${state.zoneLvl} (${d.en})`);
-    }
-
-    function combatTick() {
-      const d = DIFFS[state.diffKey];
-      const dmg = Math.max(6, Math.round(totalPower() * 0.65));
-      state.mobHp -= dmg;
-
-      const mobDmg = Math.max(2, Math.round((3 + state.zoneLvl * 1.35) * d.mult * (state.isRaid ? 1.4 : 1)));
-      state.hp -= mobDmg;
-
-      if (state.hp <= 0) {
-        state.hp = state.maxHp;
-        state.isRaid = false;
-        spawnMob(false);
-        log(lang === "es" ? "Caíste en combate; regresas con salud plena." : "You fell in battle; restored to full health.");
-        render();
-        return;
-      }
-
-      if (state.mobHp <= 0) {
-        const roll = Math.random() + d.dropBonus + (state.isRaid ? 0.25 : 0);
-        let rarId = "comun";
-        if (roll > 0.92) rarId = "excelente";
-        else if (roll > 0.68) rarId = "epico";
-        else if (roll > 0.38) rarId = "raro";
-
-        const slot = Math.random() > 0.5 ? "weapon" : "armor";
-        const loot = createItem(slot, state.zoneLvl, rarId);
-        state.bag.push(loot);
-        const dia = state.isRaid ? 12 : Math.max(2, Math.round(2 * d.mult));
-        state.diamonds += dia;
-        const rarObj = RARITIES.find(r => r.id === rarId);
-        log(
-          lang === "es"
-            ? `Victoria en ${d.es}: obtuviste [${rarObj.es}] ${loot.name} Nv.${loot.level} (+${loot.power}) y +${dia} Diamantes.`
-            : `Victory on ${d.en}: looted [${rarObj.en}] ${loot.name} Lv.${loot.level} (+${loot.power}) & +${dia} Diamonds.`
-        );
-        spawnMob(false);
-      }
-      render();
-    }
-
-    function summonRaid() {
-      spawnMob(true);
-      log(lang === "es" ? "¡Raid invocada! Mayor recompensa y probabilidad de botín." : "Raid summoned! Higher reward and loot chance.");
-      render();
-    }
-
-    function duelPvp() {
-      const myRoll = totalPower() + Math.random() * 20;
-      const oppRoll = (16 + state.zoneLvl * 5.0) + Math.random() * 20;
-      if (myRoll >= oppRoll) {
-        state.pvp += 16;
-        state.diamonds += 5;
-        log(lang === "es" ? "Duelo PvP ganado: +16 Rating y +5 Diamantes." : "PvP duel won: +16 Rating & +5 Diamonds.");
-      } else {
-        state.pvp = Math.max(800, state.pvp - 10);
-        log(lang === "es" ? "Duelo PvP perdido: -10 Rating." : "PvP duel lost: -10 Rating.");
-      }
-      render();
-    }
-
-    function equipFromBag(id) {
-      const idx = state.bag.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const item = state.bag[idx];
-      const prev = state.equipped[item.slot];
-      state.equipped[item.slot] = item;
-      state.bag.splice(idx, 1);
-      if (prev) state.bag.push(prev);
-      render();
-    }
-
-    function publishTrade(id) {
-      const idx = state.bag.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const item = state.bag[idx];
-      const fRate = feeRate(item.level, item.rarityId);
-      state.bag.splice(idx, 1);
-      state.market.unshift({
-        ...item,
-        seller: state.name,
-        feeRate: fRate
-      });
-      log(
-        lang === "es"
-          ? `Publicado en comercio: ${item.name} Nv.${item.level} por ${item.price} Diamantes (comisión ${(fRate * 100).toFixed(1)}%).`
-          : `Listed for trade: ${item.name} Lv.${item.level} for ${item.price} Diamonds (${(fRate * 100).toFixed(1)}% fee).`
-      );
-      render();
-    }
-
-    function buyTrade(id) {
-      const idx = state.market.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const listing = state.market[idx];
-      if (state.diamonds < listing.price) {
-        log(lang === "es" ? "No tienes suficientes Diamantes de Sangre." : "Not enough Blood Diamonds.");
-        return;
-      }
-      const burn = Math.max(1, Math.round(listing.price * listing.feeRate));
-      state.diamonds -= listing.price;
-      state.market.splice(idx, 1);
-      state.bag.push({
-        id: listing.id,
-        name: listing.name,
-        slot: listing.slot,
-        rarityId: listing.rarityId,
-        level: listing.level,
-        power: listing.power,
-        price: listing.price
-      });
-      log(
-        lang === "es"
-          ? `Canje 2P realizado: pagaste ${listing.price} Diamantes (comisión retenida: ${burn}).`
-          : `P2P trade completed: paid ${listing.price} Diamonds (retained fee: ${burn}).`
-      );
-      render();
-    }
-
-    function addDiamonds() {
-      state.diamonds += 50;
-      log(lang === "es" ? "+50 Diamantes de Sangre añadidos (simulación de tienda)." : "+50 Blood Diamonds added (shop simulation).");
-      render();
-    }
-
-    function toggleAuto() {
-      autoFarm = !autoFarm;
-      document.getElementById("btnAuto").textContent = autoFarm
-        ? (lang === "es" ? "Auto-Farmeo: ON" : "Auto-Farm: ON")
-        : (lang === "es" ? "Auto-Farmeo: OFF" : "Auto-Farm: OFF");
-    }
-
-    function render() {
-      const isEs = lang === "es";
-      const c = CLASSES[state.classKey];
-      const sizeText = state.size === "slender"
-        ? (isEs ? "Esbelto" : "Slender")
-        : state.size === "massive"
-          ? (isEs ? "Imponente" : "Massive")
-          : (isEs ? "Estándar" : "Standard");
-
-      document.getElementById("hudName").textContent = state.name;
-      document.getElementById("hudClass").textContent = isEs ? c.es : c.en;
-      document.getElementById("hudZone").textContent = `Nv. ${state.zoneLvl} / 200`;
-      document.getElementById("hudPower").textContent = totalPower();
-      document.getElementById("hudDiamonds").textContent = state.diamonds;
-      document.getElementById("hudPvp").textContent = state.pvp;
-
-      document.getElementById("prevTitle").textContent = state.name;
-      document.getElementById("prevMeta").textContent = `${isEs ? c.es : c.en} · ${sizeText}`;
-      document.getElementById("prevTrait").textContent = `${isEs ? "Rasgo" : "Trait"}: ${document.getElementById("charTrait").selectedOptions[0].text}`;
-
-      document.getElementById("mobName").textContent = state.mobName;
-      document.getElementById("mobStats").textContent = `(${Math.max(0, state.mobHp)}/${state.mobMaxHp} HP)`;
-      document.getElementById("allyName").textContent = state.name;
-      document.getElementById("allyStats").textContent = `(${Math.max(0, state.hp)}/${state.maxHp} HP)`;
-
-      document.getElementById("mobHpBar").style.width = `${Math.max(0, (state.mobHp / state.mobMaxHp) * 100)}%`;
-      document.getElementById("allyHpBar").style.width = `${Math.max(0, (state.hp / state.maxHp) * 100)}%`;
-
-      const eqLines = ["weapon", "armor"].map(s => {
-        const it = state.equipped[s];
-        const label = s === "weapon" ? (isEs ? "Arma" : "Weapon") : (isEs ? "Armadura" : "Armor");
-        if (!it) return `<div><strong>${label}:</strong> —</div>`;
-        const rar = RARITIES.find(r => r.id === it.rarityId);
-        return `<div><strong>${label}:</strong> ${it.name} <span class="${rar.cls}">[${isEs ? rar.es : rar.en}]</span> Nv.${it.level} (+${it.power})</div>`;
-      });
-      document.getElementById("equippedSummary").innerHTML = eqLines.join("");
-
-      const bagEl = document.getElementById("bagList");
-      if (!state.bag.length) {
-        bagEl.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;">${isEs ? "Sin botín en mochila aún." : "No loot in bag yet."}</div>`;
-      } else {
-        bagEl.innerHTML = state.bag.map(it => {
-          const rar = RARITIES.find(r => r.id === it.rarityId);
-          const f = (feeRate(it.level, it.rarityId) * 100).toFixed(1);
-          return `
-            <div class="row-item">
-              <div>
-                <strong>${it.name}</strong> <span class="${rar.cls}">[${isEs ? rar.es : rar.en}]</span> Nv.${it.level} (+${it.power})
-                <div style="font-size:0.75rem;color:var(--muted);">${isEs ? "Comisión" : "Fee"}: ${f}%</div>
-              </div>
-              <div class="btn-row">
-                <button onclick="equipFromBag('${it.id}')">${isEs ? "Equipar" : "Equip"}</button>
-                <button onclick="publishTrade('${it.id}')">${isEs ? "Comerciar" : "Trade"}</button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      const mktEl = document.getElementById("marketList");
-      if (!state.market.length) {
-        mktEl.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;">${isEs ? "Sin ofertas activas." : "No active listings."}</div>`;
-      } else {
-        mktEl.innerHTML = state.market.map(m => {
-          const rar = RARITIES.find(r => r.id === m.rarityId);
-          return `
-            <div class="row-item">
-              <div>
-                <strong>${m.name}</strong> <span class="${rar.cls}">[${isEs ? rar.es : rar.en}]</span> Nv.${m.level} (+${m.power})
-                <div style="font-size:0.75rem;color:var(--muted);">${m.price} ◆ · ${(m.feeRate * 100).toFixed(1)}% ${isEs ? "comisión" : "fee"} · ${m.seller}</div>
-              </div>
-              <button class="primary" onclick="buyTrade('${m.id}')">${isEs ? "Canjear" : "Buy"}</button>
-            </div>
-          `;
-        }).join("");
-      }
-    }
-
-    // Inicialización con equipo base y oferta inicial de ejemplo
-    confirmCharacter();
-    const starterExcelente = createItem("weapon", 15, "excelente", "Flagelo de Ceniza Excelente");
-    starterExcelente.price = 35;
-    state.market.push({ ...starterExcelente, seller: "Inquisidor_V", feeRate: feeRate(15, "excelente") });
-
-    setInterval(() => {
-      if (autoFarm) combatTick();
-    }, 1500);
-
-    setLang("es");
-    log("Cursed Crypt inicializado. Personaliza tu clase, ajusta zona/dificultad y prueba el comercio.");
-  </script>
-</body>
-</html>
+      flagellant: {
+        es: "Flagelante", en
