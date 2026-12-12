@@ -209,15 +209,25 @@
       overflow: hidden;
       border: 1px solid var(--border-gold);
       background: #07060a;
-      margin-bottom: 12px;
-      box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.8);
+      margin-bottom: 10px;
+      box-shadow: inset 0 0 46px rgba(0, 0, 0, 0.85);
     }
 
     #stageCanvas {
       width: 100%;
       height: auto;
-      aspect-ratio: 16 / 6.2;
+      aspect-ratio: 16 / 6.4;
       display: block;
+    }
+
+    .controls-hint {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
     .stage-hud {
@@ -312,7 +322,7 @@
     <header>
       <div class="brand">
         <h1>CURSED CRYPT</h1>
-        <p id="uiSubtitle">Cripta gótica · 5 Clases · Farmeo por zona y dificultad · Nv. 1–200</p>
+        <p id="uiSubtitle">Catedral penitente · 5 Clases · Farmeo por zona y dificultad · Nv. 1–200</p>
       </div>
       <div class="top-actions">
         <select id="langSelect" onchange="setLang(this.value)">
@@ -431,7 +441,7 @@
           </div>
 
           <div class="stage-wrap">
-            <canvas id="stageCanvas" width="920" height="356"></canvas>
+            <canvas id="stageCanvas" width="920" height="368"></canvas>
             <div class="stage-hud">
               <div class="hp-row">
                 <div>
@@ -444,6 +454,11 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <div class="controls-hint">
+            <span>Movilidad: <strong>A / D</strong> o <strong>← / →</strong> · Salto: <strong>W / Espacio</strong> · Dash: <strong>Shift / K</strong> · Golpe: <strong>J</strong></span>
+            <button onclick="triggerDash()" style="padding:3px 9px;font-size:0.75rem;">Dash</button>
           </div>
 
           <div class="btn-row">
@@ -476,7 +491,7 @@
   </div>
 
   <script>
-    const SAVE_KEY = "cursed_crypt_mmorpg_v5";
+    const SAVE_KEY = "cursed_crypt_mmorpg_v7";
 
     const CLASSES = {
       flagellant: {
@@ -485,7 +500,7 @@
         passiveEs: "Pasiva: Cada golpe inflige sangrado extra (+18% poder) y acelera la cadencia.",
         passiveEn: "Passive: Every strike adds bleed damage (+18% power) and speeds cadence.",
         skillEs: "Azote Carmesí", skillEn: "Crimson Lash",
-        basePwr: 16, baseHp: 135, accent: "#ef4444"
+        basePwr: 16, baseHp: 135, accent: "#e11d48", robe: "#3b0d19"
       },
       inquisitor: {
         es: "Inquisidor", en: "Inquisitor",
@@ -493,7 +508,7 @@
         passiveEs: "Pasiva: Equilibrio marcial con +15% de defensa y daño sagrado estable.",
         passiveEn: "Passive: Martial balance with +15% defense and steady sacred damage.",
         skillEs: "Sentencia Áurea", skillEn: "Golden Verdict",
-        basePwr: 15, baseHp: 150, accent: "#d4af37"
+        basePwr: 15, baseHp: 150, accent: "#d4af37", robe: "#2c2214"
       },
       gravekeeper: {
         es: "Sepulturero", en: "Gravekeeper",
@@ -501,7 +516,7 @@
         passiveEs: "Pasiva: Vitalidad elevada (+35 HP base) y cosecha +15% de Diamantes en raids.",
         passiveEn: "Passive: High vitality (+35 base HP) and +15% Blood Diamonds in raids.",
         skillEs: "Cosecha de Tumba", skillEn: "Tomb Reap",
-        basePwr: 14, baseHp: 185, accent: "#34d399"
+        basePwr: 14, baseHp: 185, accent: "#34d399", robe: "#122621"
       },
       weaver: {
         es: "Tejedor de Ceniza", en: "Ash Weaver",
@@ -509,7 +524,7 @@
         passiveEs: "Pasiva: Alto impacto crítico y daño arcano a distancia.",
         passiveEn: "Passive: High critical strike chance and ranged ash damage.",
         skillEs: "Tormenta de Ceniza", skillEn: "Ash Tempest",
-        basePwr: 18, baseHp: 120, accent: "#c084fc"
+        basePwr: 18, baseHp: 120, accent: "#c084fc", robe: "#241538"
       },
       nightstalker: {
         es: "Acechador Nocturno", en: "Nightstalker",
@@ -517,15 +532,15 @@
         passiveEs: "Pasiva: Agilidad letal con +20% de probabilidad de doble golpe.",
         passiveEn: "Passive: Lethal agility with +20% double-strike chance.",
         skillEs: "Emboscada Umbría", skillEn: "Umbral Ambush",
-        basePwr: 17, baseHp: 130, accent: "#38bdf8"
+        basePwr: 17, baseHp: 130, accent: "#38bdf8", robe: "#112233"
       }
     };
 
     const ZONES = [
-      { min: 1, max: 40, es: "Atrio de los Cirios", en: "Candle Atrium", mobEs: "Centinela", mobEn: "Sentinel", bgTop: "#140e1c", bgBot: "#09070e", torch: "#f59e0b" },
-      { min: 41, max: 80, es: "Osario del Silencio", en: "Ossuary of Silence", mobEs: "Acólito Óseo", mobEn: "Bone Acolyte", bgTop: "#0e171a", bgBot: "#070b0d", torch: "#34d399" },
-      { min: 81, max: 140, es: "Catacumbas de Sangre", en: "Blood Catacombs", mobEs: "Verdugo Carmesí", mobEn: "Crimson Headsman", bgTop: "#1f0b12", bgBot: "#0a0508", torch: "#ef4444" },
-      { min: 141, max: 200, es: "Abismo del Penitente", en: "Penitent Abyss", mobEs: "Arconte Caído", mobEn: "Fallen Archon", bgTop: "#170d24", bgBot: "#07050c", torch: "#c084fc" }
+      { min: 1, max: 40, es: "Atrio de los Cirios", en: "Candle Atrium", mobEs: "Centinela", mobEn: "Sentinel", bgTop: "#150e21", bgBot: "#08060d", glass: "#7c2d12", torch: "#f59e0b", enemyType: "sentinel" },
+      { min: 41, max: 80, es: "Osario del Silencio", en: "Ossuary of Silence", mobEs: "Acólito Óseo", mobEn: "Bone Acolyte", bgTop: "#0e191c", bgBot: "#060a0c", glass: "#065f46", torch: "#34d399", enemyType: "acolyte" },
+      { min: 81, max: 140, es: "Catacumbas de Sangre", en: "Blood Catacombs", mobEs: "Verdugo Carmesí", mobEn: "Crimson Headsman", bgTop: "#220a14", bgBot: "#090407", glass: "#881337", torch: "#fb7185", enemyType: "headsman" },
+      { min: 141, max: 200, es: "Abismo del Penitente", en: "Penitent Abyss", mobEs: "Arconte Caído", mobEn: "Fallen Archon", bgTop: "#180c29", bgBot: "#06040b", glass: "#581c87", torch: "#c084fc", enemyType: "archon" }
     ];
 
     const DIFFS = {
@@ -569,15 +584,27 @@
           { id: "m_2", seller: "Morwenna", name: "Guadaña del Ocaso", rarity: "epico", power: 28, price: 52 },
           { id: "m_3", seller: "DorianX", name: "Sello del Abismo", rarity: "excelente", power: 42, price: 95 }
         ],
-        mob: { name: "Centinela Nv.1", hp: 70, maxHp: 70, isRaid: false },
+        mob: { name: "Centinela Nv.1", hp: 73, maxHp: 73, isRaid: false },
         allyHp: 135,
-        logs: ["Bienvenido a Cursed Crypt. La cripta despierta y el farmeo está activo."]
+        logs: ["Bienvenido a Cursed Crypt. Usa A/D o Flechas, Espacio para saltar y Shift para Dash."]
       };
     }
 
     let state = loadState();
+    let keys = {};
+
     let animState = {
       t: 0,
+      px: 250,
+      py: 258,
+      vx: 0,
+      vy: 0,
+      grounded: true,
+      facing: 1,
+      dashTimer: 0,
+      dashCd: 0,
+      invuln: 0,
+      afterimages: [],
       allyRecoil: 0,
       mobRecoil: 0,
       slash: null,
@@ -662,8 +689,7 @@
     }
 
     function applyClassPreset() {
-      const val = document.getElementById("charClass").value;
-      state.charClass = val;
+      state.charClass = document.getElementById("charClass").value;
       updateCustom();
     }
 
@@ -765,6 +791,25 @@
       }
     }
 
+    function triggerJump() {
+      if (animState.grounded) {
+        animState.vy = -420;
+        animState.grounded = false;
+        spawnBurst(animState.px, animState.py + 42, "#a39bb5", 6);
+      }
+    }
+
+    function triggerDash() {
+      if (animState.dashCd > 0) return;
+      const dir = animState.facing || 1;
+      animState.dashTimer = 0.16;
+      animState.dashCd = 0.65;
+      animState.invuln = 0.24;
+      animState.vx = dir * 680;
+      animState.vy = 0;
+      spawnBurst(animState.px, animState.py, CLASSES[state.charClass]?.accent || "#38bdf8", 12);
+    }
+
     function combatTick(isSkill = false) {
       const pwr = getTotalPower();
       const cls = CLASSES[state.charClass];
@@ -778,12 +823,21 @@
         dmg += Math.round(pwr * 0.65);
       }
 
+      const hitX = 660;
+      const hitY = 258;
+
       state.mob.hp = Math.max(0, state.mob.hp - dmg);
       animState.allyRecoil = 14;
       animState.mobRecoil = 16;
-      animState.slash = { x: 650, y: 195, color: isSkill ? "#38bdf8" : cls.accent, life: 0.22 };
-      spawnBurst(650, 195, isSkill ? "#38bdf8" : cls.accent, isSkill ? 18 : 10);
-      spawnFloat(650 + (Math.random() * 26 - 13), 150, `-${dmg}${crit ? "!" : ""}`, crit ? "#facc15" : "#fca5a5");
+      animState.slash = {
+        x: hitX - 26,
+        y: hitY - 4,
+        color: isSkill ? "#38bdf8" : cls.accent,
+        life: 0.24,
+        isSkill
+      };
+      spawnBurst(hitX, hitY - 6, isSkill ? "#38bdf8" : cls.accent, isSkill ? 18 : 10);
+      spawnFloat(hitX + (Math.random() * 26 - 13), hitY - 48, `-${dmg}${crit ? "!" : ""}`, crit ? "#facc15" : "#fca5a5");
 
       if (state.mob.hp <= 0) {
         const d = DIFFS[state.diff] || DIFFS.normal;
@@ -813,11 +867,13 @@
         }
         spawnMob(state.level, false);
       } else {
-        const mobAtk = Math.max(4, Math.round((7 + state.level * 1.05) * (DIFFS[state.diff]?.mult || 1) * (state.mob.isRaid ? 1.5 : 1) * 0.55));
-        state.allyHp = Math.max(20, state.allyHp - mobAtk);
-        if (state.allyHp <= 25) {
-          state.allyHp = getMaxHp();
-          addLog("El cáliz restauró tu vitalidad en las sombras.");
+        if (animState.invuln <= 0) {
+          const mobAtk = Math.max(4, Math.round((7 + state.level * 1.05) * (DIFFS[state.diff]?.mult || 1) * (state.mob.isRaid ? 1.5 : 1) * 0.55));
+          state.allyHp = Math.max(20, state.allyHp - mobAtk);
+          if (state.allyHp <= 25) {
+            state.allyHp = getMaxHp();
+            addLog("El cáliz restauró tu vitalidad en las sombras.");
+          }
         }
       }
 
@@ -833,6 +889,7 @@
       }
       const cls = CLASSES[state.charClass];
       state.skillCd = 3;
+      triggerDash();
       addLog(`${state.name} desata ${cls.skillEs}!`);
       combatTick(true);
     }
@@ -990,17 +1047,19 @@
       renderLog();
     }
 
-    /* ==================== MOTOR GRÁFICO 2D ==================== */
+    /* ==================== MOTOR GRÁFICO 2D (CASTLEVANIA + BLASPHEMOUS + HOLLOW KNIGHT) ==================== */
 
     function drawGothicFigure(ctx, x, y, opts) {
       const {
         scale = 1,
         hairColor = "#e2e8f0",
         accent = "#d4af37",
+        robe = "#241d33",
         clsKey = "flagellant",
         trait = "scar",
         bob = 0,
         recoil = 0,
+        vx = 0,
         flip = false
       } = opts;
 
@@ -1009,34 +1068,57 @@
       ctx.scale(scale * (flip ? -1 : 1), scale);
 
       // Sombra en el suelo
-      ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.62)";
       ctx.beginPath();
-      ctx.ellipse(0, 44, 24, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 44, 26, 7.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Piernas / túnica inferior
-      ctx.fillStyle = "#171321";
-      ctx.fillRect(-10, 14, 7, 28);
-      ctx.fillRect(3, 14, 7, 28);
-
-      // Torso / armadura gótica
-      ctx.fillStyle = "#241d33";
+      // Capa penitente ondeante (Blasphemous / Castlevania)
+      const capeWave = Math.sin(animState.t * 6) * 5 - Math.max(-10, Math.min(10, vx * 0.03));
+      ctx.fillStyle = robe;
       ctx.strokeStyle = accent;
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.moveTo(-15, -14);
-      ctx.lineTo(15, -14);
-      ctx.lineTo(12, 18);
-      ctx.lineTo(-12, 18);
+      ctx.moveTo(-10, -14);
+      ctx.quadraticCurveTo(-28, 12, -24 + capeWave, 42);
+      ctx.lineTo(-4, 38);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
 
-      // Hombreras
-      ctx.fillStyle = "#2f2642";
+      // Piernas / grebas
+      ctx.fillStyle = "#14111d";
+      ctx.fillRect(-10, 14, 7, 28);
+      ctx.fillRect(3, 14, 7, 28);
+
+      // Coraza / túnica con ribete dorado
+      ctx.fillStyle = robe;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(-15, -10, 7, 0, Math.PI * 2);
-      ctx.arc(15, -10, 7, 0, Math.PI * 2);
+      ctx.moveTo(-15, -14);
+      ctx.lineTo(15, -14);
+      ctx.lineTo(13, 18);
+      ctx.lineTo(-13, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Detalle pectoral / reliquia
+      ctx.strokeStyle = "#d4af37";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, -11);
+      ctx.lineTo(0, 8);
+      ctx.moveTo(-6, -3);
+      ctx.lineTo(6, -3);
+      ctx.stroke();
+
+      // Hombreras con pinchos góticos
+      ctx.fillStyle = "#261f36";
+      ctx.beginPath();
+      ctx.arc(-15, -10, 7.5, 0, Math.PI * 2);
+      ctx.arc(15, -10, 7.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
@@ -1046,70 +1128,161 @@
       ctx.arc(0, -27, 10, 0, Math.PI * 2);
       ctx.fill();
 
-      // Cabello
+      // Capirote / cabello
       ctx.fillStyle = hairColor;
       ctx.beginPath();
-      ctx.arc(0, -30, 11, Math.PI * 0.95, Math.PI * 2.05);
-      ctx.lineTo(11, -22);
+      ctx.arc(0, -30, 11.5, Math.PI * 0.92, Math.PI * 2.08);
+      ctx.lineTo(11, -21);
       ctx.lineTo(7, -23);
       ctx.lineTo(6, -29);
-      ctx.lineTo(-10, -24);
+      ctx.lineTo(-11, -23);
       ctx.closePath();
       ctx.fill();
 
       // Rasgo distintivo
       if (trait === "scar") {
         ctx.strokeStyle = "#991b1b";
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
         ctx.moveTo(2, -31);
         ctx.lineTo(6, -23);
         ctx.stroke();
       } else if (trait === "ash_eyes") {
-        ctx.fillStyle = "#e2e8f0";
-        ctx.fillRect(2, -28, 3, 2);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(2, -28, 3.5, 2.2);
       } else if (trait === "blood_mark") {
-        ctx.fillStyle = "#dc2626";
+        ctx.fillStyle = "#e11d48";
         ctx.beginPath();
-        ctx.arc(4, -27, 2.2, 0, Math.PI * 2);
+        ctx.arc(4, -27, 2.5, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Armas distintivas por clase (2D)
+      // Armas por clase
       ctx.strokeStyle = accent;
       ctx.fillStyle = accent;
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2.4;
       if (clsKey === "flagellant") {
         ctx.beginPath();
         ctx.moveTo(14, -4);
-        ctx.quadraticCurveTo(32, -16, 42, 8);
+        ctx.quadraticCurveTo(34, -18, 45, 9);
         ctx.stroke();
       } else if (clsKey === "inquisitor") {
         ctx.beginPath();
         ctx.moveTo(14, 6);
-        ctx.lineTo(28, -22);
+        ctx.lineTo(29, -23);
         ctx.stroke();
-        ctx.fillRect(24, -26, 9, 8);
+        ctx.fillRect(25, -27, 9, 8);
       } else if (clsKey === "gravekeeper") {
         ctx.beginPath();
         ctx.moveTo(12, 16);
-        ctx.lineTo(26, -34);
-        ctx.quadraticCurveTo(38, -36, 42, -20);
+        ctx.lineTo(26, -35);
+        ctx.quadraticCurveTo(40, -37, 44, -19);
         ctx.stroke();
       } else if (clsKey === "weaver") {
         ctx.beginPath();
         ctx.moveTo(15, 16);
-        ctx.lineTo(22, -32);
+        ctx.lineTo(22, -33);
         ctx.stroke();
         ctx.beginPath();
-        ctx.arc(22, -36, 5, 0, Math.PI * 2);
+        ctx.arc(22, -37, 5.5, 0, Math.PI * 2);
         ctx.fill();
       } else {
         ctx.beginPath();
         ctx.moveTo(14, -2);
-        ctx.lineTo(31, -10);
+        ctx.lineTo(32, -10);
         ctx.moveTo(13, 6);
-        ctx.lineTo(29, 2);
+        ctx.lineTo(30, 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawZoneEnemy(ctx, x, y, opts) {
+      const {
+        enemyType = "sentinel",
+        isRaid = false,
+        bob = 0,
+        recoil = 0
+      } = opts;
+
+      const scale = isRaid ? 1.45 : 1.14;
+      const accent = isRaid ? "#f43f5e" : "#cbd5e1";
+
+      ctx.save();
+      ctx.translate(x + recoil, y + bob);
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.62)";
+      ctx.beginPath();
+      ctx.ellipse(0, 44, 27, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (enemyType === "sentinel") {
+        ctx.fillStyle = "#262233";
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(-14, -18, 28, 56);
+        ctx.strokeRect(-14, -18, 28, 56);
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(-7, -8, 14, 4);
+      } else if (enemyType === "acolyte") {
+        ctx.fillStyle = "#1c2426";
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -34);
+        ctx.lineTo(18, 40);
+        ctx.lineTo(-18, 40);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.arc(0, -20, 9, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (enemyType === "headsman") {
+        ctx.fillStyle = "#2c1119";
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(-16, -16, 32, 56);
+        ctx.strokeRect(-16, -16, 32, 56);
+        ctx.fillStyle = "#111";
+        ctx.beginPath();
+        ctx.arc(0, -27, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.moveTo(-18, 8);
+        ctx.lineTo(-34, -22);
+        ctx.arc(-26, -22, 10, Math.PI * 0.7, Math.PI * 1.6);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#231438";
+        ctx.strokeStyle = "#c084fc";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -40);
+        ctx.lineTo(22, 38);
+        ctx.lineTo(-22, 38);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#e879f9";
+        ctx.beginPath();
+        ctx.arc(0, -24, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (isRaid) {
+        ctx.strokeStyle = "#f43f5e";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-12, -38);
+        ctx.lineTo(-6, -48);
+        ctx.lineTo(0, -40);
+        ctx.lineTo(6, -48);
+        ctx.lineTo(12, -38);
         ctx.stroke();
       }
 
@@ -1128,6 +1301,7 @@
         scale: scale * 0.92,
         hairColor: state.hairColor,
         accent: c.accent,
+        robe: c.robe,
         clsKey: state.charClass,
         trait: state.trait,
         bob: Math.sin(animState.t * 2.5) * 1.5
@@ -1139,91 +1313,124 @@
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
+      const groundY = h - 68;
       const z = getZoneByLevel(state.level);
       const c = CLASSES[state.charClass] || CLASSES.flagellant;
 
-      // Fondo degradado de zona
+      // 1. Fondo de catedral gótica (Castlevania / Blasphemous)
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, z.bgTop);
       grad.addColorStop(1, z.bgBot);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Arcos góticos de fondo
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
-      ctx.lineWidth = 3;
-      for (let x = 130; x < w; x += 220) {
+      // Vitrales ojivales y columnas
+      for (const x of [170, 460, 750]) {
+        ctx.save();
+        ctx.fillStyle = z.glass + "33";
+        ctx.strokeStyle = "rgba(212, 175, 55, 0.16)";
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(x, 150, 78, Math.PI, 0);
-        ctx.lineTo(x + 78, h - 68);
-        ctx.moveTo(x - 78, 150);
-        ctx.lineTo(x - 78, h - 68);
+        ctx.moveTo(x - 42, groundY);
+        ctx.lineTo(x - 42, 115);
+        ctx.quadraticCurveTo(x, 42, x + 42, 115);
+        ctx.lineTo(x + 42, groundY);
+        ctx.closePath();
+        ctx.fill();
         ctx.stroke();
+
+        // Mainel central del vitral
+        ctx.beginPath();
+        ctx.moveTo(x, 76);
+        ctx.lineTo(x, groundY);
+        ctx.moveTo(x - 42, 155);
+        ctx.lineTo(x + 42, 155);
+        ctx.stroke();
+        ctx.restore();
       }
 
-      // Antorchas / cirios parpadeantes
+      // Pilares góticos
+      ctx.fillStyle = "rgba(10, 8, 15, 0.72)";
+      for (const px of [58, 315, 605, 862]) {
+        ctx.fillRect(px - 14, 0, 28, groundY);
+      }
+
+      // Cirios / incensarios parpadeantes
       const flicker = 0.85 + Math.sin(animState.t * 11) * 0.15;
       for (const tx of [190, 460, 730]) {
-        const glow = ctx.createRadialGradient(tx, 120, 2, tx, 120, 58 * flicker);
+        const glow = ctx.createRadialGradient(tx, 128, 2, tx, 128, 62 * flicker);
         glow.addColorStop(0, z.torch + "88");
         glow.addColorStop(1, "transparent");
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(tx, 120, 58 * flicker, 0, Math.PI * 2);
+        ctx.arc(tx, 128, 62 * flicker, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = z.torch;
         ctx.beginPath();
-        ctx.arc(tx, 120, 4 * flicker, 0, Math.PI * 2);
+        ctx.arc(tx, 128, 4.2 * flicker, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Suelo de cripta
+      // Suelo de losas
       ctx.fillStyle = "#120f1a";
-      ctx.fillRect(0, h - 68, w, 68);
-      ctx.strokeStyle = "rgba(212, 175, 55, 0.25)";
+      ctx.fillRect(0, groundY, w, h - groundY);
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.32)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(0, h - 68);
-      ctx.lineTo(w, h - 68);
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(w, groundY);
       ctx.stroke();
 
-      // Etiqueta de zona en esquina superior
-      ctx.fillStyle = "rgba(245, 242, 235, 0.72)";
+      // Etiqueta de zona
+      ctx.fillStyle = "rgba(245, 242, 235, 0.78)";
       ctx.font = "600 13px sans-serif";
       ctx.fillText(`${z.es.toUpperCase()} · NV. ${state.level}`, 18, 26);
 
-      // Personaje aliado
-      drawGothicFigure(ctx, 250, h - 108, {
+      // Estelas de Dash (estilo Hollow Knight)
+      for (const ghost of animState.afterimages) {
+        ctx.save();
+        ctx.globalAlpha = ghost.life * 0.45;
+        drawGothicFigure(ctx, ghost.x, ghost.y, {
+          scale: (SIZE_SCALE[state.bodySize] || 1.0) * 1.15,
+          hairColor: c.accent,
+          accent: c.accent,
+          robe: c.robe,
+          clsKey: state.charClass,
+          trait: "none"
+        });
+        ctx.restore();
+      }
+
+      // Personaje aliado con movilidad 2D
+      drawGothicFigure(ctx, animState.px, animState.py, {
         scale: (SIZE_SCALE[state.bodySize] || 1.0) * 1.15,
         hairColor: state.hairColor,
         accent: c.accent,
+        robe: c.robe,
         clsKey: state.charClass,
         trait: state.trait,
-        bob: Math.sin(animState.t * 3) * 2,
-        recoil: animState.allyRecoil
+        bob: animState.grounded ? Math.sin(animState.t * 3.2) * 2 : 0,
+        recoil: animState.allyRecoil,
+        vx: animState.vx
       });
 
       // Enemigo / Raid
-      drawGothicFigure(ctx, 660, h - 110, {
-        scale: state.mob.isRaid ? 1.48 : 1.12,
-        hairColor: "#475569",
-        accent: state.mob.isRaid ? "#f43f5e" : "#94a3b8",
-        clsKey: state.mob.isRaid ? "gravekeeper" : "inquisitor",
-        trait: "ash_eyes",
+      drawZoneEnemy(ctx, 660, groundY - 42, {
+        enemyType: z.enemyType,
+        isRaid: state.mob.isRaid,
         bob: Math.cos(animState.t * 2.6) * 2.2,
-        recoil: -animState.mobRecoil,
-        flip: true
+        recoil: animState.mobRecoil
       });
 
-      // Destello de corte
+      // Arco de corte (estilo Hollow Knight)
       if (animState.slash && animState.slash.life > 0) {
         ctx.save();
         ctx.strokeStyle = animState.slash.color;
-        ctx.lineWidth = 3.5;
+        ctx.lineWidth = animState.slash.isSkill ? 5 : 3.5;
         ctx.globalAlpha = Math.min(1, animState.slash.life * 4);
         ctx.beginPath();
-        ctx.arc(animState.slash.x, animState.slash.y, 44, -0.9, 0.9);
+        ctx.arc(animState.slash.x, animState.slash.y, animState.slash.isSkill ? 58 : 44, -0.95, 0.95);
         ctx.stroke();
         ctx.restore();
       }
@@ -1250,6 +1457,26 @@
       }
     }
 
+    window.addEventListener("keydown", e => {
+      keys[e.code] = true;
+      if (e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp") {
+        if (document.activeElement.tagName !== "INPUT") {
+          e.preventDefault();
+          triggerJump();
+        }
+      }
+      if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK") {
+        triggerDash();
+      }
+      if (e.code === "KeyJ") {
+        combatTick(false);
+      }
+    });
+
+    window.addEventListener("keyup", e => {
+      keys[e.code] = false;
+    });
+
     let lastFrame = performance.now();
     let autoTimer = 0;
 
@@ -1258,12 +1485,50 @@
       lastFrame = now;
       animState.t += dt;
 
+      const groundY = 368 - 68 - 42;
+      const moveLeft = keys["KeyA"] || keys["ArrowLeft"];
+      const moveRight = keys["KeyD"] || keys["ArrowRight"];
+
+      animState.dashCd = Math.max(0, animState.dashCd - dt);
+      animState.invuln = Math.max(0, animState.invuln - dt);
+
+      if (animState.dashTimer > 0) {
+        animState.dashTimer -= dt;
+        animState.afterimages.push({ x: animState.px, y: animState.py, life: 0.25 });
+      } else {
+        const targetVx = moveLeft ? -250 : moveRight ? 250 : 0;
+        animState.vx += (targetVx - animState.vx) * Math.min(1, dt * 16);
+      }
+
+      if (moveLeft) animState.facing = -1;
+      if (moveRight) animState.facing = 1;
+
+      if (!animState.grounded) {
+        animState.vy += 1120 * dt;
+      }
+
+      animState.px += animState.vx * dt;
+      animState.py += animState.vy * dt;
+
+      // Límites de arena
+      animState.px = Math.max(85, Math.min(590, animState.px));
+      if (animState.py >= groundY) {
+        animState.py = groundY;
+        animState.vy = 0;
+        animState.grounded = true;
+      }
+
       animState.allyRecoil = Math.max(0, animState.allyRecoil - dt * 65);
       animState.mobRecoil = Math.max(0, animState.mobRecoil - dt * 65);
       if (animState.slash) {
         animState.slash.life -= dt;
         if (animState.slash.life <= 0) animState.slash = null;
       }
+
+      animState.afterimages = animState.afterimages.filter(g => {
+        g.life -= dt;
+        return g.life > 0;
+      });
 
       animState.particles = animState.particles.filter(p => {
         p.x += p.vx * dt;
