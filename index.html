@@ -412,7 +412,7 @@
           </div>
 
           <div class="avatar-preview">
-            <canvas id="avatarCanvas" width="48" height="56"></canvas>
+            <canvas id="avatarCanvas" width="64" height="72"></canvas>
             <div class="ui-sans" style="font-size:0.82rem;color:var(--muted);">
               <div><strong id="prevTitle" style="color:var(--text);">Kaelen</strong></div>
               <div id="prevMeta">Flagelante · Estándar</div>
@@ -505,7 +505,8 @@
           </div>
 
           <div class="stage-wrap">
-            <canvas id="stageCanvas" width="320" height="136"></canvas>
+            <!-- Grilla pixel art de alta legibilidad (640x272) -->
+            <canvas id="stageCanvas" width="640" height="272"></canvas>
             <div class="stage-hud">
               <div class="hp-row">
                 <div>
@@ -558,7 +559,7 @@
   </div>
 
   <script>
-    const SAVE_KEY = "cursed_crypt_pixel_v9";
+    const SAVE_KEY = "cursed_crypt_pixel_v10";
 
     const CLASSES = {
       flagellant: {
@@ -568,7 +569,7 @@
         passiveEs: "Pasiva: Sangrado carmesí (+18% poder) y mayor impulso en racha penitente.",
         passiveEn: "Passive: Crimson bleed (+18% power) and stronger penitence combo scaling.",
         skillEs: "Flagelo Carmesí", skillEn: "Crimson Scourge",
-        basePwr: 16, baseHp: 135, accent: "#e11d48", robe: "#3a0c18", trim: "#fb7185"
+        basePwr: 16, baseHp: 135, accent: "#e11d48", robe: "#470e1e", trim: "#fb7185"
       },
       inquisitor: {
         es: "Inquisidor", en: "Inquisitor",
@@ -577,7 +578,7 @@
         passiveEs: "Pasiva: Armadura litúrgica con defensa sólida y golpes pesados constantes.",
         passiveEn: "Passive: Liturgical plate with sturdy defense and steady heavy blows.",
         skillEs: "Sentencia Áurea", skillEn: "Golden Verdict",
-        basePwr: 15, baseHp: 150, accent: "#d4af37", robe: "#2b2113", trim: "#f3d678"
+        basePwr: 15, baseHp: 150, accent: "#d4af37", robe: "#362916", trim: "#f3d678"
       },
       gravekeeper: {
         es: "Sepulturero", en: "Gravekeeper",
@@ -586,7 +587,7 @@
         passiveEs: "Pasiva: Alta vitalidad (+35 HP) y +15% de Diamantes en Jefes y Raids.",
         passiveEn: "Passive: High vitality (+35 HP) and +15% Blood Diamonds on Bosses & Raids.",
         skillEs: "Siega del Osario", skillEn: "Ossuary Reap",
-        basePwr: 14, baseHp: 185, accent: "#34d399", robe: "#11241f", trim: "#6ee7b7"
+        basePwr: 14, baseHp: 185, accent: "#34d399", robe: "#142e28", trim: "#6ee7b7"
       },
       weaver: {
         es: "Tejedor de Ceniza", en: "Ash Weaver",
@@ -595,7 +596,7 @@
         passiveEs: "Pasiva: Alta probabilidad de golpe crítico y daño arcano de alto impacto.",
         passiveEn: "Passive: High critical strike chance and high-impact arcane damage.",
         skillEs: "Brasa del Cáliz", skillEn: "Chalice Ember",
-        basePwr: 18, baseHp: 120, accent: "#c084fc", robe: "#231336", trim: "#e879f9"
+        basePwr: 18, baseHp: 120, accent: "#c084fc", robe: "#2d1845", trim: "#e879f9"
       },
       nightstalker: {
         es: "Acechador Nocturno", en: "Nightstalker",
@@ -604,7 +605,7 @@
         passiveEs: "Pasiva: Agilidad letal con +20% de probabilidad de asestar doble golpe.",
         passiveEn: "Passive: Lethal agility with +20% chance to land a double strike.",
         skillEs: "Sombra Doble", skillEn: "Twin Shadow",
-        basePwr: 17, baseHp: 130, accent: "#38bdf8", robe: "#102030", trim: "#7dd3fc"
+        basePwr: 17, baseHp: 130, accent: "#38bdf8", robe: "#142a40", trim: "#7dd3fc"
       }
     };
 
@@ -612,30 +613,30 @@
       {
         min: 1, max: 40,
         es: "Atrio de los Cirios", mobEs: "Centinela de Cirios", bossEs: "Prior de Cera Ardiente",
-        npcName: "Fray Malakor", npcLine: "“La cera arde mientras los cirios guarden el umbral.”",
-        bgTop: "#140d1f", bgBot: "#07050c", stone: "#1c1728", mortar: "#0d0a14",
-        glass: "#7c2d12", torch: "#f59e0b", enemyType: "sentinel"
+        npcName: "Fray Malakor", npcLine: "La cera arde mientras los cirios guarden el umbral.",
+        bgTop: "#160e24", bgBot: "#07050c", stone: "#251e36", mortar: "#0d0a14",
+        glass: "#9a3412", torch: "#f59e0b", enemyType: "sentinel"
       },
       {
         min: 41, max: 80,
         es: "Osario del Silencio", mobEs: "Acólito Óseo", bossEs: "Cantor de Huesos Rotos",
-        npcName: "Sor Vespera", npcLine: "“En el osario, hasta el eco teme pronunciar un nombre.”",
-        bgTop: "#0c181b", bgBot: "#05090b", stone: "#142226", mortar: "#091012",
-        glass: "#065f46", torch: "#34d399", enemyType: "acolyte"
+        npcName: "Sor Vespera", npcLine: "En el osario, hasta el eco teme pronunciar un nombre.",
+        bgTop: "#0e1d21", bgBot: "#05090b", stone: "#1a2e33", mortar: "#091012",
+        glass: "#047857", torch: "#34d399", enemyType: "acolyte"
       },
       {
         min: 81, max: 140,
         es: "Catacumbas de Sangre", mobEs: "Verdugo Carmesí", bossEs: "Verdugo del Cáliz Rojo",
-        npcName: "Maestro Thalos", npcLine: "“El carmesí en los muros es memoria de quienes no retrocedieron.”",
-        bgTop: "#200913", bgBot: "#080306", stone: "#291019", mortar: "#12060b",
-        glass: "#881337", torch: "#fb7185", enemyType: "headsman"
+        npcName: "Maestro Thalos", npcLine: "El carmesí en los muros es memoria de los valientes.",
+        bgTop: "#260b17", bgBot: "#080306", stone: "#361321", mortar: "#12060b",
+        glass: "#9f1239", torch: "#fb7185", enemyType: "headsman"
       },
       {
         min: 141, max: 200,
         es: "Abismo del Penitente", mobEs: "Arconte Caído", bossEs: "Soberano del Último Sello",
-        npcName: "Oráculo de Ceniza", npcLine: "“Quien alcanza el abismo mira el sello que sostiene la cripta.”",
-        bgTop: "#170b28", bgBot: "#05030a", stone: "#1e1230", mortar: "#0c0714",
-        glass: "#581c87", torch: "#c084fc", enemyType: "archon"
+        npcName: "Oráculo de Ceniza", npcLine: "Quien alcanza el abismo mira el sello de la cripta.",
+        bgTop: "#1b0d30", bgBot: "#05030a", stone: "#281642", mortar: "#0c0714",
+        glass: "#6b21a8", torch: "#c084fc", enemyType: "archon"
       }
     ];
 
@@ -694,8 +695,8 @@
 
     let animState = {
       t: 0,
-      px: 102,
-      py: 94,
+      px: 215,
+      py: 190,
       vx: 0,
       vy: 0,
       grounded: true,
@@ -709,7 +710,7 @@
       slash: null,
       particles: [],
       floats: [],
-      npcBubble: ""
+      npcBubble: null
     };
 
     function loadState() {
@@ -867,7 +868,7 @@
     function changeZone(startLvl) {
       state.level = Math.max(1, Math.min(200, Number(startLvl) || 1));
       spawnMob(state.level, "normal");
-      animState.npcBubble = "";
+      animState.npcBubble = null;
       addLog(`Avanzaste a ${getZoneByLevel(state.level).es} (Nv. ${state.level}).`);
       saveState();
       renderAll();
@@ -907,8 +908,12 @@
 
     function talkToNpc() {
       const z = getZoneByLevel(state.level);
-      animState.npcBubble = `${z.npcName}: ${z.npcLine}`;
-      addLog(`${z.npcName} (${z.es}): ${z.npcLine}`);
+      animState.npcBubble = {
+        speaker: z.npcName,
+        text: z.npcLine,
+        ttl: 7.5
+      };
+      addLog(`${z.npcName}: “${z.npcLine}”`);
       saveState();
     }
 
@@ -916,26 +921,26 @@
       animState.floats.push({ x, y, text, color, life: 1.0 });
     }
 
-    function spawnBurst(x, y, color, count = 10) {
+    function spawnBurst(x, y, color, count = 12) {
       for (let i = 0; i < count; i++) {
         const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-        const spd = 16 + Math.random() * 36;
+        const spd = 36 + Math.random() * 78;
         animState.particles.push({
           x, y,
           vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 10,
-          r: 1.5 + Math.random() * 1.5,
+          vy: Math.sin(ang) * spd - 24,
+          r: 3 + Math.random() * 3,
           color,
-          life: 0.5 + Math.random() * 0.25
+          life: 0.55 + Math.random() * 0.25
         });
       }
     }
 
     function triggerJump() {
       if (animState.grounded) {
-        animState.vy = -148;
+        animState.vy = -310;
         animState.grounded = false;
-        spawnBurst(animState.px, animState.py + 14, "#a39bb5", 5);
+        spawnBurst(animState.px, animState.py + 28, "#a39bb5", 6);
       }
     }
 
@@ -945,9 +950,9 @@
       animState.dashTimer = 0.16;
       animState.dashCd = 0.65;
       animState.invuln = 0.25;
-      animState.vx = dir * 240;
+      animState.vx = dir * 520;
       animState.vy = 0;
-      spawnBurst(animState.px, animState.py, CLASSES[state.charClass]?.trim || "#38bdf8", 10);
+      spawnBurst(animState.px, animState.py, CLASSES[state.charClass]?.trim || "#38bdf8", 12);
     }
 
     function combatTick(isSkill = false) {
@@ -967,21 +972,21 @@
         dmg += Math.round(pwr * 0.65);
       }
 
-      const hitX = 240;
-      const hitY = 94;
+      const hitX = 480;
+      const hitY = 190;
 
       state.mob.hp = Math.max(0, state.mob.hp - dmg);
-      animState.allyRecoil = 5;
-      animState.mobRecoil = 6;
+      animState.allyRecoil = 10;
+      animState.mobRecoil = 12;
       animState.slash = {
-        x: hitX - 8,
-        y: hitY - 2,
+        x: hitX - 18,
+        y: hitY - 4,
         color: isSkill ? "#38bdf8" : wRarity.color,
-        life: 0.22,
+        life: 0.24,
         isSkill
       };
-      spawnBurst(hitX, hitY - 4, isSkill ? "#38bdf8" : wRarity.color, isSkill ? 16 : 9);
-      spawnFloat(hitX - 10 + (Math.random() * 10 - 5), hitY - 20, `-${dmg}${crit ? "!" : ""}`, crit ? "#facc15" : "#fca5a5");
+      spawnBurst(hitX, hitY - 8, isSkill ? "#38bdf8" : wRarity.color, isSkill ? 20 : 11);
+      spawnFloat(hitX - 18 + (Math.random() * 20 - 10), hitY - 44, `-${dmg}${crit ? "!" : ""}`, crit ? "#facc15" : "#fca5a5");
 
       if (state.mob.hp <= 0) {
         const d = DIFFS[state.diff] || DIFFS.normal;
@@ -1202,27 +1207,83 @@
       renderLog();
     }
 
-    /* ==================== MOTOR PIXEL ART (ESCENAS, LUCES, ARMAS, ARMADURAS, NPC, BOSSES) ==================== */
+    /* ==================== MOTOR PIXEL ART DETALLADO (GRILLA 640x272) ==================== */
 
-    function px(ctx, x, y, w = 1, h = 1, color) {
+    function px(ctx, x, y, w = 2, h = 2, color) {
       ctx.fillStyle = color;
       ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawDialogueBubble(ctx, x, y, speaker, text, accent = "#d4af37") {
+      ctx.save();
+      ctx.font = "bold 12px monospace";
+      const maxChars = 34;
+      const words = text.split(" ");
+      const lines = [];
+      let current = "";
+      for (const word of words) {
+        const test = current ? `${current} ${word}` : word;
+        if (test.length <= maxChars) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+
+      const boxW = 258;
+      const lineH = 15;
+      const boxH = 26 + lines.length * lineH;
+      const bx = Math.max(12, Math.min(640 - boxW - 12, Math.round(x)));
+      const by = Math.max(26, Math.round(y - boxH - 12));
+
+      // Sombra y marco de pixel art
+      px(ctx, bx + 4, by + 4, boxW, boxH, "rgba(0, 0, 0, 0.75)");
+      px(ctx, bx, by, boxW, boxH, "#120e1b");
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx + 1, by + 1, boxW - 2, boxH - 2);
+
+      // Colita hacia el NPC
+      px(ctx, bx + 28, by + boxH, 10, 4, "#120e1b");
+      px(ctx, bx + 30, by + boxH + 4, 6, 3, accent);
+
+      // Nombre del NPC
+      ctx.fillStyle = "#f3d678";
+      ctx.font = "bold 12px monospace";
+      ctx.fillText(speaker.toUpperCase(), bx + 10, by + 16);
+
+      // Líneas del diálogo
+      ctx.fillStyle = "#f4efe6";
+      ctx.font = "12px monospace";
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, bx + 10, by + 32 + idx * lineH);
+      });
+
+      ctx.restore();
     }
 
     function drawPixelNpc(ctx, x, y, torchColor) {
       ctx.save();
       ctx.imageSmoothingEnabled = false;
       ctx.translate(Math.round(x), Math.round(y));
+      ctx.scale(2, 2);
 
-      px(ctx, -7, 14, 14, 2, "rgba(0,0,0,0.6)");
-      px(ctx, -4, -5, 8, 19, "#2a2338");
-      px(ctx, -5, 4, 10, 10, "#1d1826");
-      px(ctx, -3, -12, 6, 6, "#d8c3af");
-      px(ctx, -4, -14, 8, 3, "#64748b");
-      // Linterna del peregrino
-      px(ctx, 5, -2, 3, 4, "#d4af37");
-      px(ctx, 6, -1, 1, 2, torchColor);
-      px(ctx, 6, -8, 1, 6, "#8c6d46");
+      px(ctx, -8, 14, 16, 2, "rgba(0,0,0,0.65)");
+      // Túnica larga con pliegues
+      px(ctx, -5, -6, 10, 20, "#241d33");
+      px(ctx, -6, 4, 12, 10, "#191424");
+      px(ctx, -1, -5, 2, 18, "#d4af37");
+      // Capucha y rostro
+      px(ctx, -4, -14, 8, 8, "#3a304d");
+      px(ctx, -3, -12, 6, 5, "#d8c3af");
+      px(ctx, 1, -10, 2, 1, "#120e18");
+      // Báculo y linterna colgante
+      px(ctx, 6, -15, 2, 29, "#7c5c3b");
+      px(ctx, 5, -17, 4, 3, "#d4af37");
+      px(ctx, 8, -3, 4, 5, "#b45309");
+      px(ctx, 9, -2, 2, 3, torchColor);
 
       ctx.restore();
     }
@@ -1232,7 +1293,7 @@
         scale = 1,
         hairColor = "#e2e8f0",
         accent = "#e11d48",
-        robe = "#3a0c18",
+        robe = "#470e1e",
         trim = "#fb7185",
         armorColor = null,
         weaponColor = null,
@@ -1249,75 +1310,84 @@
       ctx.save();
       ctx.imageSmoothingEnabled = false;
       ctx.translate(Math.round(x - recoil), Math.round(y + bob));
-      ctx.scale(scale, scale);
+      ctx.scale(scale * 2, scale * 2);
 
       // Sombra en suelo
-      px(ctx, -9, 14, 18, 2, "rgba(0, 0, 0, 0.65)");
+      px(ctx, -10, 14, 20, 3, "rgba(0, 0, 0, 0.68)");
 
-      // Capa ondeante
-      const capeShift = vx > 20 ? -2 : vx < -20 ? 1 : (Math.sin(animState.t * 5) > 0 ? 1 : 0);
-      px(ctx, -8 + capeShift, -6, 5, 18, bodyRobe);
-      px(ctx, -9 + capeShift, 10, 5, 4, accent);
+      // Capa penitente con borde y movimiento
+      const capeShift = vx > 20 ? -2 : vx < -20 ? 2 : (Math.sin(animState.t * 5) > 0 ? 1 : 0);
+      px(ctx, -9 + capeShift, -6, 6, 19, "#140d18");
+      px(ctx, -8 + capeShift, -5, 4, 17, bodyRobe);
+      px(ctx, -9 + capeShift, 11, 5, 3, accent);
 
-      // Piernas y botas
+      // Piernas con musleras y botas
       const step = Math.abs(vx) > 15 ? (Math.sin(animState.t * 16) > 0 ? 2 : -2) : 0;
-      px(ctx, -4, 7 + step, 3, 7, "#1b1724");
-      px(ctx, 1, 7 - step, 3, 7, "#1b1724");
-      px(ctx, -5, 13 + step, 4, 2, "#64748b");
-      px(ctx, 1, 13 - step, 4, 2, "#64748b");
+      px(ctx, -5, 7 + step, 4, 7, "#1e1929");
+      px(ctx, -5, 7 + step, 1, 7, "#475569");
+      px(ctx, 1, 7 - step, 4, 7, "#1e1929");
+      px(ctx, 1, 7 - step, 1, 7, "#475569");
+      px(ctx, -6, 13 + step, 5, 2, "#64748b");
+      px(ctx, 1, 13 - step, 5, 2, "#64748b");
 
-      // Coraza / armadura + rim light izquierdo
-      px(ctx, -5, -6, 10, 14, "#120e18");
-      px(ctx, -4, -5, 8, 12, bodyRobe);
-      px(ctx, -4, -5, 1, 12, "rgba(255,255,255,0.18)");
-      px(ctx, -1, -5, 2, 12, edgeTrim);
-      px(ctx, -3, 0, 6, 1, "#d4af37");
+      // Coraza / torso con sombreado y filo
+      px(ctx, -6, -7, 12, 15, "#0e0a14");
+      px(ctx, -5, -6, 10, 13, bodyRobe);
+      px(ctx, -5, -6, 1, 13, "rgba(255,255,255,0.22)");
+      px(ctx, 4, -6, 1, 13, "rgba(0,0,0,0.45)");
+      px(ctx, -1, -6, 2, 13, edgeTrim);
+      px(ctx, -4, 0, 8, 2, "#d4af37");
 
-      // Hombreras
-      px(ctx, -7, -6, 3, 4, "#272036");
-      px(ctx, -7, -6, 3, 1, edgeTrim);
-      px(ctx, 4, -6, 3, 4, "#272036");
-      px(ctx, 4, -6, 3, 1, edgeTrim);
+      // Hombreras elaboradas
+      px(ctx, -8, -7, 4, 5, "#2b233d");
+      px(ctx, -8, -8, 4, 1, edgeTrim);
+      px(ctx, 4, -7, 4, 5, "#2b233d");
+      px(ctx, 4, -8, 4, 1, edgeTrim);
 
-      // Cabeza y capirote / melena
-      px(ctx, -4, -13, 8, 7, "#d9c5b2");
-      px(ctx, -4, -13, 1, 7, "#f3e5d8");
-      px(ctx, -5, -16, 10, 4, hairColor);
-      px(ctx, -6, -13, 2, 6, hairColor);
-      px(ctx, -3, -18, 6, 2, "#d4af37");
+      // Cabeza, capirote/corona y melena
+      px(ctx, -4, -14, 8, 7, "#e0cbb8");
+      px(ctx, -4, -14, 1, 7, "#f7ebe0");
+      px(ctx, 3, -14, 1, 7, "#b59b84");
+      px(ctx, -5, -17, 10, 4, hairColor);
+      px(ctx, -6, -14, 2, 7, hairColor);
+      px(ctx, -3, -19, 6, 2, "#d4af37");
 
-      // Rasgo
+      // Rasgos
       if (trait === "scar") {
-        px(ctx, 1, -12, 1, 4, "#991b1b");
+        px(ctx, 1, -13, 1, 4, "#991b1b");
       } else if (trait === "ash_eyes") {
-        px(ctx, 1, -10, 2, 1, "#f8fafc");
+        px(ctx, 1, -11, 2, 1, "#f8fafc");
       } else if (trait === "blood_mark") {
-        px(ctx, 1, -10, 2, 2, "#ef4444");
+        px(ctx, 1, -11, 2, 2, "#ef4444");
       } else {
-        px(ctx, 1, -10, 2, 1, "#1e1b24");
+        px(ctx, 1, -11, 2, 1, "#1e1b24");
       }
 
-      // Armas por orden con brillo de rareza equipada
+      // Armas detalladas con empuñadura y filo
       if (clsKey === "flagellant") {
-        px(ctx, 5, -3, 6, 1, edgeTrim);
-        px(ctx, 11, -2, 3, 2, accent);
-        px(ctx, 14, 0, 2, 4, edgeTrim);
+        px(ctx, 6, -4, 2, 3, "#d4af37");
+        px(ctx, 8, -3, 6, 1, edgeTrim);
+        px(ctx, 14, -2, 3, 2, accent);
+        px(ctx, 17, 0, 2, 5, edgeTrim);
       } else if (clsKey === "inquisitor") {
-        px(ctx, 6, -12, 2, 14, "#94a3b8");
-        px(ctx, 5, -15, 4, 4, edgeTrim);
-        px(ctx, 6, -14, 2, 1, "#fef08a");
+        px(ctx, 6, -13, 2, 16, "#94a3b8");
+        px(ctx, 5, -17, 5, 5, edgeTrim);
+        px(ctx, 6, -16, 3, 1, "#fef08a");
+        px(ctx, 5, 1, 4, 2, "#d4af37");
       } else if (clsKey === "gravekeeper") {
-        px(ctx, 6, -15, 2, 22, "#94a3b8");
-        px(ctx, 2, -16, 9, 2, edgeTrim);
-        px(ctx, 2, -14, 2, 4, "#e2e8f0");
+        px(ctx, 6, -16, 2, 24, "#94a3b8");
+        px(ctx, 1, -18, 11, 3, edgeTrim);
+        px(ctx, 1, -15, 2, 5, "#f1f5f9");
+        px(ctx, 5, 2, 4, 2, "#d4af37");
       } else if (clsKey === "weaver") {
-        px(ctx, 6, -14, 2, 21, "#7c5c3b");
-        px(ctx, 5, -17, 4, 3, edgeTrim);
-        px(ctx, 6, -16, 2, 1, "#f5d0fe");
+        px(ctx, 6, -15, 2, 23, "#8b6742");
+        px(ctx, 5, -19, 5, 4, edgeTrim);
+        px(ctx, 6, -18, 3, 2, "#fae8ff");
       } else {
-        px(ctx, 5, -4, 7, 2, edgeTrim);
-        px(ctx, 11, -4, 2, 1, "#ffffff");
-        px(ctx, 5, 2, 6, 1, edgeTrim);
+        px(ctx, 6, -5, 8, 2, "#e2e8f0");
+        px(ctx, 13, -5, 2, 1, "#ffffff");
+        px(ctx, 5, -5, 2, 3, "#d4af37");
+        px(ctx, 6, 2, 7, 2, edgeTrim);
       }
 
       ctx.restore();
@@ -1332,7 +1402,7 @@
         recoil = 0
       } = opts;
 
-      const scale = isBoss ? 1.55 : isRaid ? 1.28 : 1.05;
+      const scale = (isBoss ? 1.5 : isRaid ? 1.25 : 1.05) * 2;
       const accent = isBoss ? "#facc15" : isRaid ? "#f43f5e" : "#cbd5e1";
 
       ctx.save();
@@ -1340,40 +1410,54 @@
       ctx.translate(Math.round(x + recoil), Math.round(y + bob));
       ctx.scale(scale, scale);
 
-      px(ctx, -10, 14, 20, 2, "rgba(0, 0, 0, 0.68)");
+      // Aura de jefe o raid
+      if (isBoss || isRaid) {
+        px(ctx, -11, -18, 22, 34, isBoss ? "rgba(250, 204, 21, 0.12)" : "rgba(244, 63, 94, 0.12)");
+      }
+
+      px(ctx, -11, 14, 22, 3, "rgba(0, 0, 0, 0.7)");
 
       if (enemyType === "sentinel") {
-        px(ctx, -6, -11, 12, 25, "#262033");
-        px(ctx, -5, -10, 10, 23, "#382f4a");
-        px(ctx, -5, -10, 1, 23, "rgba(255,255,255,0.14)");
-        px(ctx, -4, -6, 8, 2, "#ef4444");
-        px(ctx, -2, -6, 4, 1, "#fca5a5");
-        px(ctx, -7, -13, 14, 2, accent);
+        // Centinela acorazado con visor carmesí y alabarda
+        px(ctx, -7, -12, 14, 26, "#181422");
+        px(ctx, -6, -11, 12, 24, "#3a304d");
+        px(ctx, -6, -11, 2, 24, "#5b4d78");
+        px(ctx, -5, -7, 9, 2, "#ef4444");
+        px(ctx, -3, -7, 4, 1, "#fecaca");
+        px(ctx, -8, -14, 16, 3, accent);
+        px(ctx, -10, -14, 2, 24, "#94a3b8");
       } else if (enemyType === "acolyte") {
-        px(ctx, -5, -12, 10, 26, "#1b2629");
-        px(ctx, -7, 4, 14, 10, "#121a1c");
-        px(ctx, -4, -14, 8, 6, "#e2e8f0");
-        px(ctx, -2, -11, 2, 2, "#09070e");
-        px(ctx, 1, -11, 2, 2, "#09070e");
+        // Acólito óseo con manto y calavera
+        px(ctx, -6, -13, 12, 27, "#162024");
+        px(ctx, -8, 3, 16, 11, "#10171a");
+        px(ctx, -4, -15, 8, 7, "#e2e8f0");
+        px(ctx, -3, -12, 2, 2, "#09070e");
+        px(ctx, 1, -12, 2, 2, "#09070e");
+        px(ctx, -9, -4, 2, 12, "#34d399");
       } else if (enemyType === "headsman") {
-        px(ctx, -6, -12, 12, 26, "#2b0f18");
-        px(ctx, -4, -15, 8, 6, "#16080c");
-        px(ctx, -2, -13, 4, 2, "#fb7185");
-        px(ctx, -11, -12, 5, 10, "#cbd5e1");
-        px(ctx, -12, -13, 6, 2, "#f8fafc");
+        // Verdugo con capucha carmesí y hacha pesada
+        px(ctx, -7, -13, 14, 27, "#1d0910");
+        px(ctx, -6, -12, 12, 25, "#3b1220");
+        px(ctx, -4, -16, 8, 6, "#16080c");
+        px(ctx, -2, -14, 4, 2, "#fb7185");
+        px(ctx, -12, -14, 6, 11, "#cbd5e1");
+        px(ctx, -13, -15, 7, 2, "#f8fafc");
+        px(ctx, -10, -4, 2, 18, "#7c5c3b");
       } else {
-        px(ctx, -7, -15, 14, 29, "#221236");
-        px(ctx, -4, -18, 8, 5, "#c084fc");
-        px(ctx, -2, -12, 4, 3, "#f0abfc");
-        px(ctx, -9, -4, 2, 10, accent);
-        px(ctx, 7, -4, 2, 10, accent);
+        // Arconte oscuro con hombreras rúnicas y corona
+        px(ctx, -8, -16, 16, 30, "#170b26");
+        px(ctx, -6, -15, 12, 28, "#2c1647");
+        px(ctx, -4, -19, 8, 5, "#c084fc");
+        px(ctx, -2, -13, 4, 3, "#f0abfc");
+        px(ctx, -10, -6, 3, 11, accent);
+        px(ctx, 7, -6, 3, 11, accent);
       }
 
       if (isBoss) {
-        px(ctx, -6, -21, 12, 3, "#d4af37");
-        px(ctx, -5, -23, 2, 2, "#ef4444");
-        px(ctx, -1, -24, 2, 3, "#facc15");
-        px(ctx, 3, -23, 2, 2, "#ef4444");
+        px(ctx, -7, -22, 14, 3, "#d4af37");
+        px(ctx, -6, -25, 2, 3, "#ef4444");
+        px(ctx, -1, -26, 2, 4, "#facc15");
+        px(ctx, 4, -25, 2, 3, "#ef4444");
       }
 
       ctx.restore();
@@ -1384,7 +1468,7 @@
       const aR = RARITIES.find(r => r.id === state.equippedArmor?.rarity);
       return {
         weaponColor: wR && wR.id !== "comun" ? wR.color : null,
-        armorColor: aR && aR.id !== "comun" ? aR.color + "38" : null
+        armorColor: aR && aR.id !== "comun" ? aR.color + "44" : null
       };
     }
 
@@ -1396,9 +1480,9 @@
 
       const c = CLASSES[state.charClass] || CLASSES.flagellant;
       const eqCols = getEquippedColors();
-      const scale = (SIZE_SCALE[state.bodySize] || 1.0) * 1.95;
+      const scale = (SIZE_SCALE[state.bodySize] || 1.0) * 1.38;
 
-      drawPixelHero(ctx, 24, 34, {
+      drawPixelHero(ctx, 32, 44, {
         scale,
         hairColor: state.hairColor,
         accent: c.accent,
@@ -1417,84 +1501,81 @@
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
-      const groundY = 110;
+      const groundY = 220;
       const z = getZoneByLevel(state.level);
       const c = CLASSES[state.charClass] || CLASSES.flagellant;
       const eqCols = getEquippedColors();
 
       ctx.imageSmoothingEnabled = false;
 
-      // 1. Muro de piedra / sillares de la región
+      // 1. Fondo y mampostería detallada de la región
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, z.bgTop);
       grad.addColorStop(1, z.bgBot);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      for (let by = 16; by < groundY; by += 10) {
-        px(ctx, 0, by, w, 1, z.mortar);
-        const offset = (by / 10) % 2 === 0 ? 0 : 12;
-        for (let bx = offset; bx < w; bx += 24) {
-          px(ctx, bx, by, 1, 10, z.mortar);
-          px(ctx, bx + 1, by + 1, 22, 1, z.stone + "55");
+      for (let by = 28; by < groundY; by += 18) {
+        px(ctx, 0, by, w, 2, z.mortar);
+        const offset = ((by / 18) | 0) % 2 === 0 ? 0 : 24;
+        for (let bx = offset; bx < w; bx += 48) {
+          px(ctx, bx, by, 2, 18, z.mortar);
+          px(ctx, bx + 2, by + 2, 44, 2, z.stone);
         }
       }
 
-      // 2. Vitrales góticos en plano medio
-      for (const x of [66, 160, 254]) {
-        px(ctx, x - 14, 36, 28, groundY - 36, z.glass + "44");
-        px(ctx, x - 10, 28, 20, 10, z.glass + "55");
-        px(ctx, x - 6, 22, 12, 8, z.glass + "66");
-        ctx.strokeStyle = "rgba(212, 175, 55, 0.24)";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(x - 14.5, 28.5, 29, groundY - 29);
-        px(ctx, x, 24, 1, groundY - 24, "rgba(212, 175, 55, 0.25)");
-        px(ctx, x - 14, 60, 28, 1, "rgba(212, 175, 55, 0.25)");
+      // 2. Vitrales ojivales góticos
+      for (const x of [132, 320, 508]) {
+        px(ctx, x - 28, 70, 56, groundY - 70, z.glass + "55");
+        px(ctx, x - 20, 54, 40, 18, z.glass + "66");
+        px(ctx, x - 12, 42, 24, 14, z.glass + "77");
+        ctx.strokeStyle = "rgba(212, 175, 55, 0.28)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x - 28, 54, 56, groundY - 54);
+        px(ctx, x - 1, 44, 2, groundY - 44, "rgba(212, 175, 55, 0.28)");
+        px(ctx, x - 28, 118, 56, 2, "rgba(212, 175, 55, 0.28)");
       }
 
-      // 3. Pilares góticos
-      for (const colX of [18, 112, 208, 298]) {
-        px(ctx, colX, 0, 8, groundY, "#0b0811");
-        px(ctx, colX + 7, 0, 1, groundY, "rgba(255,255,255,0.05)");
+      // 3. Pilares con capiteles
+      for (const colX of [32, 224, 416, 596]) {
+        px(ctx, colX, 0, 16, groundY, "#0b0811");
+        px(ctx, colX - 3, 0, 22, 10, "#1c1629");
+        px(ctx, colX + 14, 0, 2, groundY, "rgba(255,255,255,0.06)");
       }
 
-      // 4. Iluminación de antorchas y resplandor ambiental
-      const pulse = Math.sin(animState.t * 10) > 0 ? 1 : 0;
-      for (const tx of [66, 160, 254]) {
-        const g = ctx.createRadialGradient(tx, 48, 1, tx, 48, 26 + pulse * 3);
-        g.addColorStop(0, z.torch + "99");
+      // 4. Antorchas con iluminación cálida y llama animada
+      const flicker = Math.sin(animState.t * 11) * 4;
+      for (const tx of [132, 320, 508]) {
+        const g = ctx.createRadialGradient(tx, 94, 2, tx, 94, 48 + flicker);
+        g.addColorStop(0, z.torch + "aa");
         g.addColorStop(1, "transparent");
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(tx, 48, 26 + pulse * 3, 0, Math.PI * 2);
+        ctx.arc(tx, 94, 48 + flicker, 0, Math.PI * 2);
         ctx.fill();
 
-        px(ctx, tx - 1, 48 - pulse, 3, 3 + pulse, "#fef08a");
-        px(ctx, tx - 1, 51, 2, 5, "#e2e8f0");
+        px(ctx, tx - 3, 90, 6, 7, "#fef08a");
+        px(ctx, tx - 2, 87, 4, 4, z.torch);
+        px(ctx, tx - 2, 97, 4, 10, "#e2e8f0");
       }
 
-      // 5. Suelo de losas con detalle de juntas
+      // 5. Suelo de losas con borde dorado
       px(ctx, 0, groundY, w, h - groundY, "#120e1a");
-      px(ctx, 0, groundY, w, 1, "rgba(212, 175, 55, 0.36)");
-      for (let tileX = 0; tileX < w; tileX += 24) {
-        px(ctx, tileX, groundY + 1, 1, h - groundY, "rgba(255, 255, 255, 0.04)");
+      px(ctx, 0, groundY, w, 2, "rgba(212, 175, 55, 0.42)");
+      for (let tileX = 0; tileX < w; tileX += 48) {
+        px(ctx, tileX, groundY + 2, 2, h - groundY, "rgba(255, 255, 255, 0.05)");
       }
 
-      // 6. NPC del Santuario (lado izquierdo)
-      drawPixelNpc(ctx, 42, groundY - 14, z.torch);
+      // 6. NPC del Santuario
+      drawPixelNpc(ctx, 76, groundY - 28, z.torch);
 
-      // Encabezado en escena
+      // Etiqueta superior de región y racha
       ctx.fillStyle = "#f4efe6";
-      ctx.font = "bold 8px monospace";
-      ctx.fillText(`${z.es.toUpperCase()} · NV.${state.level}`, 8, 11);
+      ctx.font = "bold 13px monospace";
+      ctx.fillText(`${z.es.toUpperCase()} · NV.${state.level}`, 14, 20);
       if (state.combo > 1) {
         ctx.fillStyle = "#facc15";
-        ctx.fillText(`RACHA x${state.combo}`, w - 62, 11);
-      }
-      if (animState.npcBubble) {
-        ctx.fillStyle = "#e2d9c5";
-        ctx.font = "7px monospace";
-        ctx.fillText(animState.npcBubble.slice(0, 56), 8, 128);
+        ctx.fillText(`RACHA x${state.combo}`, w - 120, 20);
       }
 
       // Estelas de Dash
@@ -1524,17 +1605,17 @@
         weaponColor: eqCols.weaponColor,
         clsKey: state.charClass,
         trait: state.trait,
-        bob: animState.grounded && Math.sin(animState.t * 3) > 0 ? 1 : 0,
+        bob: animState.grounded && Math.sin(animState.t * 3) > 0 ? 2 : 0,
         recoil: animState.allyRecoil,
         vx: animState.vx
       });
 
-      // Enemigo / Jefe / Raid
-      drawPixelEnemy(ctx, 240, groundY - 14, {
+      // Villano / Jefe / Raid
+      drawPixelEnemy(ctx, 480, groundY - 28, {
         enemyType: z.enemyType,
         isBoss: state.mob.isBoss,
         isRaid: state.mob.isRaid,
-        bob: Math.cos(animState.t * 2.5) > 0 ? 1 : 0,
+        bob: Math.cos(animState.t * 2.5) > 0 ? 2 : 0,
         recoil: animState.mobRecoil
       });
 
@@ -1542,10 +1623,10 @@
       if (animState.slash && animState.slash.life > 0) {
         ctx.save();
         ctx.strokeStyle = animState.slash.color;
-        ctx.lineWidth = animState.slash.isSkill ? 3 : 2;
+        ctx.lineWidth = animState.slash.isSkill ? 6 : 4;
         ctx.globalAlpha = Math.min(1, animState.slash.life * 4);
         ctx.beginPath();
-        ctx.arc(animState.slash.x, animState.slash.y, animState.slash.isSkill ? 18 : 13, -0.9, 0.9);
+        ctx.arc(animState.slash.x, animState.slash.y, animState.slash.isSkill ? 36 : 26, -0.9, 0.9);
         ctx.stroke();
         ctx.restore();
       }
@@ -1558,14 +1639,21 @@
         ctx.restore();
       }
 
-      // Números flotantes
+      // Números flotantes legibles
       for (const f of animState.floats) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, f.life * 1.4);
+        ctx.fillStyle = "#09070e";
+        ctx.font = "bold 15px monospace";
+        ctx.fillText(f.text, Math.round(f.x) + 1, Math.round(f.y) + 1);
         ctx.fillStyle = f.color;
-        ctx.font = "bold 8px monospace";
         ctx.fillText(f.text, Math.round(f.x), Math.round(f.y));
         ctx.restore();
+      }
+
+      // Burbuja de diálogo del NPC legible
+      if (animState.npcBubble && animState.npcBubble.ttl > 0) {
+        drawDialogueBubble(ctx, 56, groundY - 64, animState.npcBubble.speaker, animState.npcBubble.text, z.torch);
       }
     }
 
@@ -1597,6 +1685,11 @@
       lastFrame = now;
       animState.t += dt;
 
+      if (animState.npcBubble) {
+        animState.npcBubble.ttl -= dt;
+        if (animState.npcBubble.ttl <= 0) animState.npcBubble = null;
+      }
+
       if (state.combo > 0) {
         state.comboTimer = (state.comboTimer || 4.5) - dt;
         if (state.comboTimer <= 0) {
@@ -1606,7 +1699,7 @@
         }
       }
 
-      const groundY = 94;
+      const groundY = 190;
       const moveLeft = keys["KeyA"] || keys["ArrowLeft"];
       const moveRight = keys["KeyD"] || keys["ArrowRight"];
 
@@ -1617,7 +1710,7 @@
         animState.dashTimer -= dt;
         animState.afterimages.push({ x: animState.px, y: animState.py, life: 0.24 });
       } else {
-        const targetVx = moveLeft ? -95 : moveRight ? 95 : 0;
+        const targetVx = moveLeft ? -210 : moveRight ? 210 : 0;
         animState.vx += (targetVx - animState.vx) * Math.min(1, dt * 16);
       }
 
@@ -1625,21 +1718,21 @@
       if (moveRight) animState.facing = 1;
 
       if (!animState.grounded) {
-        animState.vy += 420 * dt;
+        animState.vy += 880 * dt;
       }
 
       animState.px += animState.vx * dt;
       animState.py += animState.vy * dt;
 
-      animState.px = Math.max(36, Math.min(212, animState.px));
+      animState.px = Math.max(70, Math.min(430, animState.px));
       if (animState.py >= groundY) {
         animState.py = groundY;
         animState.vy = 0;
         animState.grounded = true;
       }
 
-      animState.allyRecoil = Math.max(0, animState.allyRecoil - dt * 24);
-      animState.mobRecoil = Math.max(0, animState.mobRecoil - dt * 28);
+      animState.allyRecoil = Math.max(0, animState.allyRecoil - dt * 45);
+      animState.mobRecoil = Math.max(0, animState.mobRecoil - dt * 55);
       if (animState.slash) {
         animState.slash.life -= dt;
         if (animState.slash.life <= 0) animState.slash = null;
@@ -1653,13 +1746,13 @@
       animState.particles = animState.particles.filter(p => {
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.vy += 65 * dt;
+        p.vy += 140 * dt;
         p.life -= dt;
         return p.life > 0;
       });
 
       animState.floats = animState.floats.filter(f => {
-        f.y -= 14 * dt;
+        f.y -= 32 * dt;
         f.life -= dt;
         return f.life > 0;
       });
