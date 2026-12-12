@@ -46,7 +46,6 @@
       padding: 18px 22px 58px;
     }
 
-    /* Portada / Cabecera ceremonial */
     .hero-banner {
       position: relative;
       display: flex;
@@ -55,8 +54,7 @@
       flex-wrap: wrap;
       gap: 16px;
       padding: 18px 22px;
-      background:
-        linear-gradient(180deg, rgba(26, 20, 38, 0.96) 0%, rgba(12, 10, 18, 0.98) 100%);
+      background: linear-gradient(180deg, rgba(26, 20, 38, 0.96) 0%, rgba(12, 10, 18, 0.98) 100%);
       border: 1px solid var(--border-gold);
       border-radius: 14px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), inset 0 0 28px rgba(212, 175, 55, 0.06);
@@ -267,7 +265,7 @@
     #stageCanvas {
       width: 100%;
       height: auto;
-      aspect-ratio: 16 / 6.6;
+      aspect-ratio: 16 / 6.8;
       display: block;
       image-rendering: pixelated;
       image-rendering: crisp-edges;
@@ -410,7 +408,7 @@
           <h2 id="hCreate">Portador y Orden</h2>
 
           <div class="lore-strip" id="loreQuote">
-            “Bajo el vitral roto, cada golpe que no quiebra tu voluntad acerca una reliquia a la luz.”
+            “Cada herida abierta en su propio manto aviva la llama carmesí contra los impuros.”
           </div>
 
           <div class="avatar-preview">
@@ -419,7 +417,7 @@
               <div><strong id="prevTitle" style="color:var(--text);">Kaelen</strong></div>
               <div id="prevMeta">Flagelante · Estándar</div>
               <div id="prevTrait">Rasgo: Cicatriz Penitente</div>
-              <div id="prevWeapon" style="color:var(--gold-soft);margin-top:2px;">Arma: Látigo Sacrificial</div>
+              <div id="prevWeapon" style="color:var(--gold-soft);margin-top:2px;">Arma: Látigo de Espinas</div>
             </div>
           </div>
 
@@ -507,8 +505,7 @@
           </div>
 
           <div class="stage-wrap">
-            <!-- Resolución interna pixel art (320x132 escalada nítida) -->
-            <canvas id="stageCanvas" width="320" height="132"></canvas>
+            <canvas id="stageCanvas" width="320" height="136"></canvas>
             <div class="stage-hud">
               <div class="hp-row">
                 <div>
@@ -525,7 +522,10 @@
 
           <div class="controls-hint">
             <span>Mover: <strong>A/D</strong> o <strong>←/→</strong> · Saltar: <strong>W/Espacio</strong> · Dash: <strong>Shift/K</strong> · Golpe: <strong>J</strong></span>
-            <button onclick="triggerDash()" style="padding:3px 9px;font-size:0.75rem;">Dash</button>
+            <div style="display:flex;gap:6px;">
+              <button onclick="talkToNpc()" style="padding:3px 9px;font-size:0.75rem;">Hablar con NPC</button>
+              <button onclick="triggerDash()" style="padding:3px 9px;font-size:0.75rem;">Dash</button>
+            </div>
           </div>
 
           <div class="btn-row">
@@ -538,7 +538,7 @@
 
         <div class="two-col">
           <div class="card">
-            <h2 id="hGear">Reliquias y Mochila</h2>
+            <h2 id="hGear">Armas, Armaduras y Mochila</h2>
             <div id="equippedSummary" class="ui-sans" style="font-size:0.85rem;margin-bottom:10px;color:var(--muted);"></div>
             <div class="list" id="bagList"></div>
           </div>
@@ -558,7 +558,7 @@
   </div>
 
   <script>
-    const SAVE_KEY = "cursed_crypt_pixel_v8";
+    const SAVE_KEY = "cursed_crypt_pixel_v9";
 
     const CLASSES = {
       flagellant: {
@@ -611,45 +611,45 @@
     const ZONES = [
       {
         min: 1, max: 40,
-        es: "Atrio de los Cirios", en: "Candle Atrium",
-        mobEs: "Centinela de Cirios", bossEs: "Prior de Cera Ardiente",
-        bgTop: "#140d1f", bgBot: "#07050c", glass: "#7c2d12", torch: "#f59e0b",
-        enemyType: "sentinel"
+        es: "Atrio de los Cirios", mobEs: "Centinela de Cirios", bossEs: "Prior de Cera Ardiente",
+        npcName: "Fray Malakor", npcLine: "“La cera arde mientras los cirios guarden el umbral.”",
+        bgTop: "#140d1f", bgBot: "#07050c", stone: "#1c1728", mortar: "#0d0a14",
+        glass: "#7c2d12", torch: "#f59e0b", enemyType: "sentinel"
       },
       {
         min: 41, max: 80,
-        es: "Osario del Silencio", en: "Ossuary of Silence",
-        mobEs: "Acólito Óseo", bossEs: "Cantor de Huesos Rotos",
-        bgTop: "#0c181b", bgBot: "#05090b", glass: "#065f46", torch: "#34d399",
-        enemyType: "acolyte"
+        es: "Osario del Silencio", mobEs: "Acólito Óseo", bossEs: "Cantor de Huesos Rotos",
+        npcName: "Sor Vespera", npcLine: "“En el osario, hasta el eco teme pronunciar un nombre.”",
+        bgTop: "#0c181b", bgBot: "#05090b", stone: "#142226", mortar: "#091012",
+        glass: "#065f46", torch: "#34d399", enemyType: "acolyte"
       },
       {
         min: 81, max: 140,
-        es: "Catacumbas de Sangre", en: "Blood Catacombs",
-        mobEs: "Verdugo Carmesí", bossEs: "Verdugo del Cáliz Rojo",
-        bgTop: "#200913", bgBot: "#080306", glass: "#881337", torch: "#fb7185",
-        enemyType: "headsman"
+        es: "Catacumbas de Sangre", mobEs: "Verdugo Carmesí", bossEs: "Verdugo del Cáliz Rojo",
+        npcName: "Maestro Thalos", npcLine: "“El carmesí en los muros es memoria de quienes no retrocedieron.”",
+        bgTop: "#200913", bgBot: "#080306", stone: "#291019", mortar: "#12060b",
+        glass: "#881337", torch: "#fb7185", enemyType: "headsman"
       },
       {
         min: 141, max: 200,
-        es: "Abismo del Penitente", en: "Penitent Abyss",
-        mobEs: "Arconte Caído", bossEs: "Soberano del Último Sello",
-        bgTop: "#170b28", bgBot: "#05030a", glass: "#581c87", torch: "#c084fc",
-        enemyType: "archon"
+        es: "Abismo del Penitente", mobEs: "Arconte Caído", bossEs: "Soberano del Último Sello",
+        npcName: "Oráculo de Ceniza", npcLine: "“Quien alcanza el abismo mira el sello que sostiene la cripta.”",
+        bgTop: "#170b28", bgBot: "#05030a", stone: "#1e1230", mortar: "#0c0714",
+        glass: "#581c87", torch: "#c084fc", enemyType: "archon"
       }
     ];
 
     const DIFFS = {
-      normal: { mult: 1.0, dropBonus: 1.0, es: "Normal", en: "Normal" },
-      nightmare: { mult: 1.6, dropBonus: 1.45, es: "Pesadilla", en: "Nightmare" },
-      abyssal: { mult: 2.4, dropBonus: 2.0, es: "Abisal", en: "Abyssal" }
+      normal: { mult: 1.0, dropBonus: 1.0, es: "Normal" },
+      nightmare: { mult: 1.6, dropBonus: 1.45, es: "Pesadilla" },
+      abyssal: { mult: 2.4, dropBonus: 2.0, es: "Abisal" }
     };
 
     const RARITIES = [
-      { id: "comun", labelEs: "Común", mult: 1.0, cls: "r-comun" },
-      { id: "raro", labelEs: "Raro", mult: 1.45, cls: "r-raro" },
-      { id: "epico", labelEs: "Épico", mult: 2.0, cls: "r-epico" },
-      { id: "excelente", labelEs: "Excelente", mult: 2.8, cls: "r-excelente" }
+      { id: "comun", labelEs: "Común", mult: 1.0, cls: "r-comun", color: "#cbd5e1" },
+      { id: "raro", labelEs: "Raro", mult: 1.45, cls: "r-raro", color: "#34d399" },
+      { id: "epico", labelEs: "Épico", mult: 2.0, cls: "r-epico", color: "#c084fc" },
+      { id: "excelente", labelEs: "Excelente", mult: 2.8, cls: "r-excelente", color: "#38bdf8" }
     ];
 
     const SIZE_SCALE = { slender: 0.9, standard: 1.0, massive: 1.12 };
@@ -672,15 +672,16 @@
         skillCd: 0,
         combo: 0,
         comboTimer: 0,
-        equipped: { id: "starter_1", name: "Reliquia del Atrio", slot: "weapon", rarity: "comun", power: 6 },
+        equippedWeapon: { id: "starter_w", name: "Reliquia del Atrio", slot: "weapon", rarity: "comun", power: 6 },
+        equippedArmor: { id: "starter_a", name: "Sayal de Novicio", slot: "armor", rarity: "comun", power: 5 },
         bag: [
           { id: "item_1", name: "Azote de Ceniza", slot: "weapon", rarity: "raro", power: 14 },
-          { id: "item_2", name: "Manto de Penitente", slot: "armor", rarity: "epico", power: 19 }
+          { id: "item_2", name: "Coraza de Penitente", slot: "armor", rarity: "epico", power: 19 }
         ],
         market: [
-          { id: "m_1", seller: "Vael_99", name: "Cáliz de Sangre", rarity: "raro", power: 16, price: 24 },
-          { id: "m_2", seller: "Morwenna", name: "Guadaña del Ocaso", rarity: "epico", power: 28, price: 52 },
-          { id: "m_3", seller: "DorianX", name: "Sello del Abismo", rarity: "excelente", power: 42, price: 95 }
+          { id: "m_1", seller: "Vael_99", name: "Cáliz de Sangre", slot: "weapon", rarity: "raro", power: 16, price: 24 },
+          { id: "m_2", seller: "Morwenna", name: "Guadaña del Ocaso", slot: "weapon", rarity: "epico", power: 28, price: 52 },
+          { id: "m_3", seller: "DorianX", name: "Sello del Abismo", slot: "armor", rarity: "excelente", power: 42, price: 95 }
         ],
         mob: { name: "Centinela de Cirios Nv.1", hp: 73, maxHp: 73, isRaid: false, isBoss: false },
         allyHp: 135,
@@ -693,8 +694,8 @@
 
     let animState = {
       t: 0,
-      px: 88,
-      py: 90,
+      px: 102,
+      py: 94,
       vx: 0,
       vy: 0,
       grounded: true,
@@ -707,7 +708,8 @@
       mobRecoil: 0,
       slash: null,
       particles: [],
-      floats: []
+      floats: [],
+      npcBubble: ""
     };
 
     function loadState() {
@@ -736,14 +738,16 @@
 
     function getTotalPower() {
       const c = CLASSES[state.charClass] || CLASSES.flagellant;
-      const eqPwr = state.equipped ? state.equipped.power : 0;
-      return Math.round((c.basePwr + state.bonusPwr + eqPwr + state.level * 1.4) * getComboMultiplier());
+      const wPwr = state.equippedWeapon ? state.equippedWeapon.power : 0;
+      const aPwr = state.equippedArmor ? Math.round(state.equippedArmor.power * 0.45) : 0;
+      return Math.round((c.basePwr + state.bonusPwr + wPwr + aPwr + state.level * 1.4) * getComboMultiplier());
     }
 
     function getMaxHp() {
       const c = CLASSES[state.charClass] || CLASSES.flagellant;
-      const eqHp = state.equipped ? Math.round(state.equipped.power * 1.5) : 0;
-      return Math.round(c.baseHp + state.bonusHp + eqHp + state.level * 5);
+      const aHp = state.equippedArmor ? Math.round(state.equippedArmor.power * 1.6) : 0;
+      const wHp = state.equippedWeapon ? Math.round(state.equippedWeapon.power * 0.5) : 0;
+      return Math.round(c.baseHp + state.bonusHp + aHp + wHp + state.level * 5);
     }
 
     function addLog(msg) {
@@ -863,6 +867,7 @@
     function changeZone(startLvl) {
       state.level = Math.max(1, Math.min(200, Number(startLvl) || 1));
       spawnMob(state.level, "normal");
+      animState.npcBubble = "";
       addLog(`Avanzaste a ${getZoneByLevel(state.level).es} (Nv. ${state.level}).`);
       saveState();
       renderAll();
@@ -898,6 +903,13 @@
       addLog(`¡Has invocado un RAID en Nv. ${state.level}!`);
       saveState();
       renderAll();
+    }
+
+    function talkToNpc() {
+      const z = getZoneByLevel(state.level);
+      animState.npcBubble = `${z.npcName}: ${z.npcLine}`;
+      addLog(`${z.npcName} (${z.es}): ${z.npcLine}`);
+      saveState();
     }
 
     function spawnFloat(x, y, text, color = "#f4efe6") {
@@ -944,6 +956,7 @@
 
       const pwr = getTotalPower();
       const cls = CLASSES[state.charClass];
+      const wRarity = RARITIES.find(r => r.id === state.equippedWeapon?.rarity) || RARITIES[0];
       const crit = Math.random() < (state.charClass === "weaver" ? 0.28 : 0.14);
       let dmg = Math.round(pwr * (isSkill ? 2.15 : 1.0) * (crit ? 1.55 : 1.0) * (0.9 + Math.random() * 0.2));
 
@@ -954,8 +967,8 @@
         dmg += Math.round(pwr * 0.65);
       }
 
-      const hitX = 232;
-      const hitY = 92;
+      const hitX = 240;
+      const hitY = 94;
 
       state.mob.hp = Math.max(0, state.mob.hp - dmg);
       animState.allyRecoil = 5;
@@ -963,11 +976,11 @@
       animState.slash = {
         x: hitX - 8,
         y: hitY - 2,
-        color: isSkill ? "#38bdf8" : cls.trim,
+        color: isSkill ? "#38bdf8" : wRarity.color,
         life: 0.22,
         isSkill
       };
-      spawnBurst(hitX, hitY - 4, isSkill ? "#38bdf8" : cls.trim, isSkill ? 16 : 9);
+      spawnBurst(hitX, hitY - 4, isSkill ? "#38bdf8" : wRarity.color, isSkill ? 16 : 9);
       spawnFloat(hitX - 10 + (Math.random() * 10 - 5), hitY - 20, `-${dmg}${crit ? "!" : ""}`, crit ? "#facc15" : "#fca5a5");
 
       if (state.mob.hp <= 0) {
@@ -982,17 +995,21 @@
           const comboRarityBoost = state.combo >= 8 ? 1 : 0;
           const maxIdx = Math.min(RARITIES.length - 1, (state.level > 80 ? 3 : 2) + comboRarityBoost);
           const rar = RARITIES[Math.floor(Math.random() * (maxIdx + 1))];
+          const slot = Math.random() < 0.5 ? "weapon" : "armor";
           const itemPwr = Math.round((8 + state.level * 1.1) * rar.mult);
+          const itemName = slot === "weapon"
+            ? `${cls.weaponEs.split(" ")[0]} de ${getZoneByLevel(state.level).es.split(" ")[0]}`
+            : `Coraza de ${getZoneByLevel(state.level).es.split(" ")[0]}`;
           const item = {
             id: "loot_" + Date.now() + "_" + Math.floor(Math.random() * 999),
-            name: `${cls.weaponEs.split(" ")[0]} de ${getZoneByLevel(state.level).es.split(" ")[0]}`,
-            slot: Math.random() < 0.5 ? "weapon" : "armor",
+            name: itemName,
+            slot,
             rarity: rar.id,
             power: itemPwr
           };
           state.bag.unshift(item);
           if (state.bag.length > 24) state.bag.pop();
-          addLog(`Abatiste a ${state.mob.name}: +${gainedDiamonds} ◆ y reliquia [${rar.labelEs}] ${item.name} (+${itemPwr}).`);
+          addLog(`Abatiste a ${state.mob.name}: +${gainedDiamonds} ◆ y [${rar.labelEs}] ${item.name} (+${itemPwr}).`);
         } else {
           addLog(`Abatiste a ${state.mob.name}: +${gainedDiamonds} ◆ (Racha x${state.combo}).`);
         }
@@ -1049,10 +1066,13 @@
       if (idx === -1) return;
       const chosen = state.bag[idx];
       state.bag.splice(idx, 1);
-      if (state.equipped) {
-        state.bag.unshift(state.equipped);
+      if (chosen.slot === "armor") {
+        if (state.equippedArmor) state.bag.unshift(state.equippedArmor);
+        state.equippedArmor = chosen;
+      } else {
+        if (state.equippedWeapon) state.bag.unshift(state.equippedWeapon);
+        state.equippedWeapon = chosen;
       }
-      state.equipped = chosen;
       state.allyHp = getMaxHp();
       addLog(`Equipaste ${chosen.name} (+${chosen.power} Poder).`);
       saveState();
@@ -1072,7 +1092,7 @@
       state.bag.unshift({
         id: "m_buy_" + Date.now(),
         name: listing.name,
-        slot: "weapon",
+        slot: listing.slot || "weapon",
         rarity: listing.rarity,
         power: listing.power
       });
@@ -1080,6 +1100,7 @@
         id: "m_" + Date.now(),
         seller: "Kael_Shadow",
         name: "Hoja de Ceniza",
+        slot: "weapon",
         rarity: "raro",
         power: Math.round(12 + state.level * 0.9),
         price: 26
@@ -1120,21 +1141,26 @@
     }
 
     function renderLists() {
-      const eq = state.equipped;
-      const rarEq = RARITIES.find(r => r.id === eq?.rarity) || RARITIES[0];
-      document.getElementById("equippedSummary").innerHTML = eq
-        ? `Equipado: <strong class="${rarEq.cls}">${eq.name}</strong> (+${eq.power} Poder)`
-        : "Sin reliquia equipada";
+      const w = state.equippedWeapon;
+      const a = state.equippedArmor;
+      const rw = RARITIES.find(r => r.id === w?.rarity) || RARITIES[0];
+      const ra = RARITIES.find(r => r.id === a?.rarity) || RARITIES[0];
+
+      document.getElementById("equippedSummary").innerHTML = `
+        <div>Arma: <strong class="${rw.cls}">${w ? w.name : "Ninguna"}</strong> (+${w ? w.power : 0})</div>
+        <div>Armadura: <strong class="${ra.cls}">${a ? a.name : "Ninguna"}</strong> (+${a ? a.power : 0})</div>
+      `;
 
       const bagEl = document.getElementById("bagList");
       bagEl.innerHTML = state.bag.length
         ? state.bag.map(item => {
             const r = RARITIES.find(x => x.id === item.rarity) || RARITIES[0];
+            const slotLabel = item.slot === "armor" ? "Armadura" : "Arma";
             return `
               <div class="row-item">
                 <div>
                   <span class="${r.cls}"><strong>${item.name}</strong></span>
-                  <div style="color:var(--muted);font-size:0.76rem;">${r.labelEs} · +${item.power} Poder</div>
+                  <div style="color:var(--muted);font-size:0.76rem;">${slotLabel} · ${r.labelEs} · +${item.power} Poder</div>
                 </div>
                 <button onclick="equipItem('${item.id}')">Equipar</button>
               </div>
@@ -1176,11 +1202,29 @@
       renderLog();
     }
 
-    /* ==================== MOTOR PIXEL ART (GRILLA ESCALADA) ==================== */
+    /* ==================== MOTOR PIXEL ART (ESCENAS, LUCES, ARMAS, ARMADURAS, NPC, BOSSES) ==================== */
 
     function px(ctx, x, y, w = 1, h = 1, color) {
       ctx.fillStyle = color;
       ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawPixelNpc(ctx, x, y, torchColor) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.translate(Math.round(x), Math.round(y));
+
+      px(ctx, -7, 14, 14, 2, "rgba(0,0,0,0.6)");
+      px(ctx, -4, -5, 8, 19, "#2a2338");
+      px(ctx, -5, 4, 10, 10, "#1d1826");
+      px(ctx, -3, -12, 6, 6, "#d8c3af");
+      px(ctx, -4, -14, 8, 3, "#64748b");
+      // Linterna del peregrino
+      px(ctx, 5, -2, 3, 4, "#d4af37");
+      px(ctx, 6, -1, 1, 2, torchColor);
+      px(ctx, 6, -8, 1, 6, "#8c6d46");
+
+      ctx.restore();
     }
 
     function drawPixelHero(ctx, x, y, opts) {
@@ -1190,6 +1234,8 @@
         accent = "#e11d48",
         robe = "#3a0c18",
         trim = "#fb7185",
+        armorColor = null,
+        weaponColor = null,
         clsKey = "flagellant",
         trait = "scar",
         bob = 0,
@@ -1197,45 +1243,50 @@
         vx = 0
       } = opts;
 
+      const bodyRobe = armorColor || robe;
+      const edgeTrim = weaponColor || trim;
+
       ctx.save();
       ctx.imageSmoothingEnabled = false;
       ctx.translate(Math.round(x - recoil), Math.round(y + bob));
       ctx.scale(scale, scale);
 
-      // Sombra de píxeles en el suelo
+      // Sombra en suelo
       px(ctx, -9, 14, 18, 2, "rgba(0, 0, 0, 0.65)");
 
-      // Capa penitente con movimiento de píxel
+      // Capa ondeante
       const capeShift = vx > 20 ? -2 : vx < -20 ? 1 : (Math.sin(animState.t * 5) > 0 ? 1 : 0);
-      px(ctx, -8 + capeShift, -6, 5, 18, robe);
+      px(ctx, -8 + capeShift, -6, 5, 18, bodyRobe);
       px(ctx, -9 + capeShift, 10, 5, 4, accent);
 
-      // Piernas y botas de hierro
+      // Piernas y botas
       const step = Math.abs(vx) > 15 ? (Math.sin(animState.t * 16) > 0 ? 2 : -2) : 0;
       px(ctx, -4, 7 + step, 3, 7, "#1b1724");
       px(ctx, 1, 7 - step, 3, 7, "#1b1724");
       px(ctx, -5, 13 + step, 4, 2, "#64748b");
       px(ctx, 1, 13 - step, 4, 2, "#64748b");
 
-      // Torso / túnica ceremonial con borde
+      // Coraza / armadura + rim light izquierdo
       px(ctx, -5, -6, 10, 14, "#120e18");
-      px(ctx, -4, -5, 8, 12, robe);
-      px(ctx, -1, -5, 2, 12, trim);
+      px(ctx, -4, -5, 8, 12, bodyRobe);
+      px(ctx, -4, -5, 1, 12, "rgba(255,255,255,0.18)");
+      px(ctx, -1, -5, 2, 12, edgeTrim);
       px(ctx, -3, 0, 6, 1, "#d4af37");
 
-      // Hombreras con filo
+      // Hombreras
       px(ctx, -7, -6, 3, 4, "#272036");
-      px(ctx, -7, -6, 3, 1, trim);
+      px(ctx, -7, -6, 3, 1, edgeTrim);
       px(ctx, 4, -6, 3, 4, "#272036");
-      px(ctx, 4, -6, 3, 1, trim);
+      px(ctx, 4, -6, 3, 1, edgeTrim);
 
       // Cabeza y capirote / melena
       px(ctx, -4, -13, 8, 7, "#d9c5b2");
+      px(ctx, -4, -13, 1, 7, "#f3e5d8");
       px(ctx, -5, -16, 10, 4, hairColor);
       px(ctx, -6, -13, 2, 6, hairColor);
       px(ctx, -3, -18, 6, 2, "#d4af37");
 
-      // Rasgos en píxeles
+      // Rasgo
       if (trait === "scar") {
         px(ctx, 1, -12, 1, 4, "#991b1b");
       } else if (trait === "ash_eyes") {
@@ -1246,27 +1297,27 @@
         px(ctx, 1, -10, 2, 1, "#1e1b24");
       }
 
-      // Armas icónicas por orden
+      // Armas por orden con brillo de rareza equipada
       if (clsKey === "flagellant") {
-        px(ctx, 5, -3, 6, 1, trim);
+        px(ctx, 5, -3, 6, 1, edgeTrim);
         px(ctx, 11, -2, 3, 2, accent);
-        px(ctx, 14, 0, 2, 4, trim);
+        px(ctx, 14, 0, 2, 4, edgeTrim);
       } else if (clsKey === "inquisitor") {
         px(ctx, 6, -12, 2, 14, "#94a3b8");
-        px(ctx, 5, -15, 4, 4, "#d4af37");
+        px(ctx, 5, -15, 4, 4, edgeTrim);
         px(ctx, 6, -14, 2, 1, "#fef08a");
       } else if (clsKey === "gravekeeper") {
         px(ctx, 6, -15, 2, 22, "#94a3b8");
-        px(ctx, 2, -16, 9, 2, "#cbd5e1");
-        px(ctx, 2, -14, 2, 4, trim);
+        px(ctx, 2, -16, 9, 2, edgeTrim);
+        px(ctx, 2, -14, 2, 4, "#e2e8f0");
       } else if (clsKey === "weaver") {
         px(ctx, 6, -14, 2, 21, "#7c5c3b");
-        px(ctx, 5, -17, 4, 3, accent);
+        px(ctx, 5, -17, 4, 3, edgeTrim);
         px(ctx, 6, -16, 2, 1, "#f5d0fe");
       } else {
-        px(ctx, 5, -4, 7, 2, "#cbd5e1");
+        px(ctx, 5, -4, 7, 2, edgeTrim);
         px(ctx, 11, -4, 2, 1, "#ffffff");
-        px(ctx, 5, 2, 6, 1, trim);
+        px(ctx, 5, 2, 6, 1, edgeTrim);
       }
 
       ctx.restore();
@@ -1294,6 +1345,7 @@
       if (enemyType === "sentinel") {
         px(ctx, -6, -11, 12, 25, "#262033");
         px(ctx, -5, -10, 10, 23, "#382f4a");
+        px(ctx, -5, -10, 1, 23, "rgba(255,255,255,0.14)");
         px(ctx, -4, -6, 8, 2, "#ef4444");
         px(ctx, -2, -6, 4, 1, "#fca5a5");
         px(ctx, -7, -13, 14, 2, accent);
@@ -1327,6 +1379,15 @@
       ctx.restore();
     }
 
+    function getEquippedColors() {
+      const wR = RARITIES.find(r => r.id === state.equippedWeapon?.rarity);
+      const aR = RARITIES.find(r => r.id === state.equippedArmor?.rarity);
+      return {
+        weaponColor: wR && wR.id !== "comun" ? wR.color : null,
+        armorColor: aR && aR.id !== "comun" ? aR.color + "38" : null
+      };
+    }
+
     function drawAvatar() {
       const canvas = document.getElementById("avatarCanvas");
       const ctx = canvas.getContext("2d");
@@ -1334,6 +1395,7 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const c = CLASSES[state.charClass] || CLASSES.flagellant;
+      const eqCols = getEquippedColors();
       const scale = (SIZE_SCALE[state.bodySize] || 1.0) * 1.95;
 
       drawPixelHero(ctx, 24, 34, {
@@ -1342,6 +1404,8 @@
         accent: c.accent,
         robe: c.robe,
         trim: c.trim,
+        armorColor: eqCols.armorColor,
+        weaponColor: eqCols.weaponColor,
         clsKey: state.charClass,
         trait: state.trait,
         bob: Math.sin(animState.t * 2.5) > 0 ? 1 : 0
@@ -1353,66 +1417,84 @@
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
-      const groundY = 106;
+      const groundY = 110;
       const z = getZoneByLevel(state.level);
       const c = CLASSES[state.charClass] || CLASSES.flagellant;
+      const eqCols = getEquippedColors();
 
       ctx.imageSmoothingEnabled = false;
 
-      // Cielo / bóveda de catedral en píxeles
+      // 1. Muro de piedra / sillares de la región
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, z.bgTop);
       grad.addColorStop(1, z.bgBot);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // Vitrales góticos estilizados en grilla
-      for (const x of [58, 160, 262]) {
-        px(ctx, x - 14, 34, 28, groundY - 34, z.glass + "44");
-        px(ctx, x - 10, 26, 20, 10, z.glass + "55");
-        px(ctx, x - 6, 20, 12, 8, z.glass + "66");
-        ctx.strokeStyle = "rgba(212, 175, 55, 0.22)";
+      for (let by = 16; by < groundY; by += 10) {
+        px(ctx, 0, by, w, 1, z.mortar);
+        const offset = (by / 10) % 2 === 0 ? 0 : 12;
+        for (let bx = offset; bx < w; bx += 24) {
+          px(ctx, bx, by, 1, 10, z.mortar);
+          px(ctx, bx + 1, by + 1, 22, 1, z.stone + "55");
+        }
+      }
+
+      // 2. Vitrales góticos en plano medio
+      for (const x of [66, 160, 254]) {
+        px(ctx, x - 14, 36, 28, groundY - 36, z.glass + "44");
+        px(ctx, x - 10, 28, 20, 10, z.glass + "55");
+        px(ctx, x - 6, 22, 12, 8, z.glass + "66");
+        ctx.strokeStyle = "rgba(212, 175, 55, 0.24)";
         ctx.lineWidth = 1;
-        ctx.strokeRect(x - 14.5, 26.5, 29, groundY - 27);
-        px(ctx, x, 22, 1, groundY - 22, "rgba(212, 175, 55, 0.25)");
-        px(ctx, x - 14, 58, 28, 1, "rgba(212, 175, 55, 0.25)");
+        ctx.strokeRect(x - 14.5, 28.5, 29, groundY - 29);
+        px(ctx, x, 24, 1, groundY - 24, "rgba(212, 175, 55, 0.25)");
+        px(ctx, x - 14, 60, 28, 1, "rgba(212, 175, 55, 0.25)");
       }
 
-      // Columnas oscuras
-      for (const colX of [18, 108, 212, 298]) {
+      // 3. Pilares góticos
+      for (const colX of [18, 112, 208, 298]) {
         px(ctx, colX, 0, 8, groundY, "#0b0811");
-        px(ctx, colX + 7, 0, 1, groundY, "rgba(255,255,255,0.04)");
+        px(ctx, colX + 7, 0, 1, groundY, "rgba(255,255,255,0.05)");
       }
 
-      // Cirios y resplandor en píxeles
+      // 4. Iluminación de antorchas y resplandor ambiental
       const pulse = Math.sin(animState.t * 10) > 0 ? 1 : 0;
       for (const tx of [66, 160, 254]) {
-        const g = ctx.createRadialGradient(tx, 46, 1, tx, 46, 22 + pulse * 3);
-        g.addColorStop(0, z.torch + "88");
+        const g = ctx.createRadialGradient(tx, 48, 1, tx, 48, 26 + pulse * 3);
+        g.addColorStop(0, z.torch + "99");
         g.addColorStop(1, "transparent");
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(tx, 46, 22 + pulse * 3, 0, Math.PI * 2);
+        ctx.arc(tx, 48, 26 + pulse * 3, 0, Math.PI * 2);
         ctx.fill();
 
-        px(ctx, tx - 1, 46 - pulse, 3, 3 + pulse, "#fef08a");
-        px(ctx, tx - 1, 49, 2, 5, "#e2e8f0");
+        px(ctx, tx - 1, 48 - pulse, 3, 3 + pulse, "#fef08a");
+        px(ctx, tx - 1, 51, 2, 5, "#e2e8f0");
       }
 
-      // Suelo de losas con detalle de juntas
+      // 5. Suelo de losas con detalle de juntas
       px(ctx, 0, groundY, w, h - groundY, "#120e1a");
-      px(ctx, 0, groundY, w, 1, "rgba(212, 175, 55, 0.35)");
+      px(ctx, 0, groundY, w, 1, "rgba(212, 175, 55, 0.36)");
       for (let tileX = 0; tileX < w; tileX += 24) {
         px(ctx, tileX, groundY + 1, 1, h - groundY, "rgba(255, 255, 255, 0.04)");
       }
 
-      // Indicador de región y racha en el canvas
+      // 6. NPC del Santuario (lado izquierdo)
+      drawPixelNpc(ctx, 42, groundY - 14, z.torch);
+
+      // Encabezado en escena
       ctx.fillStyle = "#f4efe6";
       ctx.font = "bold 8px monospace";
-      ctx.fillText(`${z.es.toUpperCase()} · NV.${state.level}`, 8, 12);
+      ctx.fillText(`${z.es.toUpperCase()} · NV.${state.level}`, 8, 11);
       if (state.combo > 1) {
         ctx.fillStyle = "#facc15";
-        ctx.fillText(`RACHA x${state.combo}`, w - 62, 12);
+        ctx.fillText(`RACHA x${state.combo}`, w - 62, 11);
+      }
+      if (animState.npcBubble) {
+        ctx.fillStyle = "#e2d9c5";
+        ctx.font = "7px monospace";
+        ctx.fillText(animState.npcBubble.slice(0, 56), 8, 128);
       }
 
       // Estelas de Dash
@@ -1438,6 +1520,8 @@
         accent: c.accent,
         robe: c.robe,
         trim: c.trim,
+        armorColor: eqCols.armorColor,
+        weaponColor: eqCols.weaponColor,
         clsKey: state.charClass,
         trait: state.trait,
         bob: animState.grounded && Math.sin(animState.t * 3) > 0 ? 1 : 0,
@@ -1446,7 +1530,7 @@
       });
 
       // Enemigo / Jefe / Raid
-      drawPixelEnemy(ctx, 232, groundY - 14, {
+      drawPixelEnemy(ctx, 240, groundY - 14, {
         enemyType: z.enemyType,
         isBoss: state.mob.isBoss,
         isRaid: state.mob.isRaid,
@@ -1454,7 +1538,7 @@
         recoil: animState.mobRecoil
       });
 
-      // Tajo de pixel art
+      // Tajo
       if (animState.slash && animState.slash.life > 0) {
         ctx.save();
         ctx.strokeStyle = animState.slash.color;
@@ -1522,7 +1606,7 @@
         }
       }
 
-      const groundY = 90;
+      const groundY = 94;
       const moveLeft = keys["KeyA"] || keys["ArrowLeft"];
       const moveRight = keys["KeyD"] || keys["ArrowRight"];
 
@@ -1547,7 +1631,7 @@
       animState.px += animState.vx * dt;
       animState.py += animState.vy * dt;
 
-      animState.px = Math.max(32, Math.min(204, animState.px));
+      animState.px = Math.max(36, Math.min(212, animState.px));
       if (animState.py >= groundY) {
         animState.py = groundY;
         animState.vy = 0;
