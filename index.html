@@ -229,11 +229,11 @@
     }
 
     #avatarCanvas {
-      width: 96px;
-      height: 112px;
+      width: 104px;
+      height: 120px;
       border-radius: 8px;
       border: 1px solid rgba(212, 175, 55, 0.35);
-      background: radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.16), #060509 78%);
+      background: radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.18), #060509 78%);
       image-rendering: pixelated;
       image-rendering: crisp-edges;
       flex-shrink: 0;
@@ -412,7 +412,7 @@
           </div>
 
           <div class="avatar-preview">
-            <canvas id="avatarCanvas" width="64" height="72"></canvas>
+            <canvas id="avatarCanvas" width="76" height="88"></canvas>
             <div class="ui-sans" style="font-size:0.82rem;color:var(--muted);">
               <div><strong id="prevTitle" style="color:var(--text);">Kaelen</strong></div>
               <div id="prevMeta">Flagelante · Estándar</div>
@@ -429,11 +429,11 @@
           <div class="field">
             <label for="charClass" id="lblClassSelect">Orden / Clase (5 Clases)</label>
             <select id="charClass" onchange="applyClassPreset()">
-              <option value="flagellant">1. Flagelante · Látigo de Espinas</option>
+              <option value="flagellant">1. Flagelante · Mandoble / Látigo</option>
               <option value="inquisitor">2. Inquisidor · Maza del Juicio</option>
               <option value="gravekeeper">3. Sepulturero · Guadaña de Tumba</option>
               <option value="weaver">4. Tejedor de Ceniza · Báculo de Brasa</option>
-              <option value="nightstalker">5. Acechador Nocturno · Dagas de Sombra</option>
+              <option value="nightstalker">5. Acechador Nocturno · Espada y Daga</option>
             </select>
           </div>
 
@@ -443,18 +443,18 @@
             <label for="hairColor" id="lblHair">Melena / Capirote</label>
             <select id="hairColor" onchange="updateCustom()">
               <option value="#e2e8f0">Ceniza Pálida</option>
-              <option value="#991b1b">Carmesí Oscuro</option>
-              <option value="#334155">Hierro Sombrío</option>
-              <option value="#d4af37">Oro Apagado</option>
+              <option value="#dc2626">Carmesí Ardiente</option>
+              <option value="#475569">Hierro Sombrío</option>
+              <option value="#eab308">Oro Viejo</option>
             </select>
           </div>
 
           <div class="field">
             <label for="bodySize" id="lblSize">Complexión</label>
             <select id="bodySize" onchange="updateCustom()">
-              <option value="slender">Esbelto (0.9x)</option>
-              <option value="standard" selected>Estándar (1.0x)</option>
-              <option value="massive">Imponente (1.12x)</option>
+              <option value="slender">Esbelto (0.92x)</option>
+              <option value="standard" selected>Estándar (1.02x)</option>
+              <option value="massive">Imponente (1.14x)</option>
             </select>
           </div>
 
@@ -505,7 +505,6 @@
           </div>
 
           <div class="stage-wrap">
-            <!-- Grilla pixel art de alta legibilidad (640x272) -->
             <canvas id="stageCanvas" width="640" height="272"></canvas>
             <div class="stage-hud">
               <div class="hp-row">
@@ -559,17 +558,18 @@
   </div>
 
   <script>
-    const SAVE_KEY = "cursed_crypt_pixel_v10";
+    const SAVE_KEY = "cursed_crypt_pixel_v11";
 
     const CLASSES = {
       flagellant: {
         es: "Flagelante", en: "Flagellant",
-        weaponEs: "Látigo de Espinas", weaponEn: "Thorn Whip",
+        weaponEs: "Hoja y Flagelo Carmesí", weaponEn: "Crimson Blade & Scourge",
         loreEs: "“Cada herida abierta en su propio manto aviva la llama carmesí contra los impuros.”",
         passiveEs: "Pasiva: Sangrado carmesí (+18% poder) y mayor impulso en racha penitente.",
         passiveEn: "Passive: Crimson bleed (+18% power) and stronger penitence combo scaling.",
         skillEs: "Flagelo Carmesí", skillEn: "Crimson Scourge",
-        basePwr: 16, baseHp: 135, accent: "#e11d48", robe: "#470e1e", trim: "#fb7185"
+        basePwr: 16, baseHp: 135,
+        accent: "#e11d48", robe: "#7f1d1d", trim: "#fda4af", skin: "#e7b99a", skinDark: "#b47b5c"
       },
       inquisitor: {
         es: "Inquisidor", en: "Inquisitor",
@@ -578,7 +578,8 @@
         passiveEs: "Pasiva: Armadura litúrgica con defensa sólida y golpes pesados constantes.",
         passiveEn: "Passive: Liturgical plate with sturdy defense and steady heavy blows.",
         skillEs: "Sentencia Áurea", skillEn: "Golden Verdict",
-        basePwr: 15, baseHp: 150, accent: "#d4af37", robe: "#362916", trim: "#f3d678"
+        basePwr: 15, baseHp: 150,
+        accent: "#eab308", robe: "#334155", trim: "#fde047", skin: "#e2b495", skinDark: "#ad795a"
       },
       gravekeeper: {
         es: "Sepulturero", en: "Gravekeeper",
@@ -587,7 +588,8 @@
         passiveEs: "Pasiva: Alta vitalidad (+35 HP) y +15% de Diamantes en Jefes y Raids.",
         passiveEn: "Passive: High vitality (+35 HP) and +15% Blood Diamonds on Bosses & Raids.",
         skillEs: "Siega del Osario", skillEn: "Ossuary Reap",
-        basePwr: 14, baseHp: 185, accent: "#34d399", robe: "#142e28", trim: "#6ee7b7"
+        basePwr: 14, baseHp: 185,
+        accent: "#10b981", robe: "#065f46", trim: "#6ee7b7", skin: "#d8ad90", skinDark: "#9c7055"
       },
       weaver: {
         es: "Tejedor de Ceniza", en: "Ash Weaver",
@@ -596,47 +598,49 @@
         passiveEs: "Pasiva: Alta probabilidad de golpe crítico y daño arcano de alto impacto.",
         passiveEn: "Passive: High critical strike chance and high-impact arcane damage.",
         skillEs: "Brasa del Cáliz", skillEn: "Chalice Ember",
-        basePwr: 18, baseHp: 120, accent: "#c084fc", robe: "#2d1845", trim: "#e879f9"
+        basePwr: 18, baseHp: 120,
+        accent: "#c084fc", robe: "#581c87", trim: "#e9d5ff", skin: "#e7b99a", skinDark: "#b47b5c"
       },
       nightstalker: {
         es: "Acechador Nocturno", en: "Nightstalker",
-        weaponEs: "Dagas de Sombra", weaponEn: "Shadow Daggers",
+        weaponEs: "Espada y Daga de Sombra", weaponEn: "Shadow Blade & Dagger",
         loreEs: "“Camina entre el humo de los incensarios sin dejar huella antes del segundo tajo.”",
         passiveEs: "Pasiva: Agilidad letal con +20% de probabilidad de asestar doble golpe.",
         passiveEn: "Passive: Lethal agility with +20% chance to land a double strike.",
         skillEs: "Sombra Doble", skillEn: "Twin Shadow",
-        basePwr: 17, baseHp: 130, accent: "#38bdf8", robe: "#142a40", trim: "#7dd3fc"
+        basePwr: 17, baseHp: 130,
+        accent: "#38bdf8", robe: "#1e3a8a", trim: "#93c5fd", skin: "#dfb092", skinDark: "#a67558"
       }
     };
 
     const ZONES = [
       {
         min: 1, max: 40,
-        es: "Atrio de los Cirios", mobEs: "Centinela de Cirios", bossEs: "Prior de Cera Ardiente",
+        es: "Atrio de los Cirios", mobEs: "Bárbaro de Cirios", bossEs: "Señor de la Cera Ardiente",
         npcName: "Fray Malakor", npcLine: "La cera arde mientras los cirios guarden el umbral.",
-        bgTop: "#160e24", bgBot: "#07050c", stone: "#251e36", mortar: "#0d0a14",
-        glass: "#9a3412", torch: "#f59e0b", enemyType: "sentinel"
+        bgTop: "#1a1129", bgBot: "#08060e", stone: "#2d2342", mortar: "#0e0a17",
+        glass: "#b45309", torch: "#f59e0b", enemyType: "barbarian"
       },
       {
         min: 41, max: 80,
-        es: "Osario del Silencio", mobEs: "Acólito Óseo", bossEs: "Cantor de Huesos Rotos",
+        es: "Osario del Silencio", mobEs: "Hechicero Óseo", bossEs: "Archimago de Huesos Rotos",
         npcName: "Sor Vespera", npcLine: "En el osario, hasta el eco teme pronunciar un nombre.",
-        bgTop: "#0e1d21", bgBot: "#05090b", stone: "#1a2e33", mortar: "#091012",
-        glass: "#047857", torch: "#34d399", enemyType: "acolyte"
+        bgTop: "#0f2226", bgBot: "#060b0d", stone: "#1d383d", mortar: "#0a1316",
+        glass: "#059669", torch: "#34d399", enemyType: "warlock"
       },
       {
         min: 81, max: 140,
         es: "Catacumbas de Sangre", mobEs: "Verdugo Carmesí", bossEs: "Verdugo del Cáliz Rojo",
         npcName: "Maestro Thalos", npcLine: "El carmesí en los muros es memoria de los valientes.",
-        bgTop: "#260b17", bgBot: "#080306", stone: "#361321", mortar: "#12060b",
-        glass: "#9f1239", torch: "#fb7185", enemyType: "headsman"
+        bgTop: "#2c0d1b", bgBot: "#090307", stone: "#421629", mortar: "#14060c",
+        glass: "#be123c", torch: "#fb7185", enemyType: "knight"
       },
       {
         min: 141, max: 200,
-        es: "Abismo del Penitente", mobEs: "Arconte Caído", bossEs: "Soberano del Último Sello",
+        es: "Abismo del Penitente", mobEs: "Draco de Ceniza", bossEs: "Soberano del Último Sello",
         npcName: "Oráculo de Ceniza", npcLine: "Quien alcanza el abismo mira el sello de la cripta.",
-        bgTop: "#1b0d30", bgBot: "#05030a", stone: "#281642", mortar: "#0c0714",
-        glass: "#6b21a8", torch: "#c084fc", enemyType: "archon"
+        bgTop: "#200f38", bgBot: "#06040c", stone: "#321952", mortar: "#0e0718",
+        glass: "#7e22ce", torch: "#c084fc", enemyType: "drake"
       }
     ];
 
@@ -653,7 +657,7 @@
       { id: "excelente", labelEs: "Excelente", mult: 2.8, cls: "r-excelente", color: "#38bdf8" }
     ];
 
-    const SIZE_SCALE = { slender: 0.9, standard: 1.0, massive: 1.12 };
+    const SIZE_SCALE = { slender: 0.92, standard: 1.02, massive: 1.14 };
 
     function defaultState() {
       return {
@@ -673,10 +677,10 @@
         skillCd: 0,
         combo: 0,
         comboTimer: 0,
-        equippedWeapon: { id: "starter_w", name: "Reliquia del Atrio", slot: "weapon", rarity: "comun", power: 6 },
+        equippedWeapon: { id: "starter_w", name: "Espada de Ceniza", slot: "weapon", rarity: "comun", power: 6 },
         equippedArmor: { id: "starter_a", name: "Sayal de Novicio", slot: "armor", rarity: "comun", power: 5 },
         bag: [
-          { id: "item_1", name: "Azote de Ceniza", slot: "weapon", rarity: "raro", power: 14 },
+          { id: "item_1", name: "Mandoble de Ceniza", slot: "weapon", rarity: "raro", power: 14 },
           { id: "item_2", name: "Coraza de Penitente", slot: "armor", rarity: "epico", power: 19 }
         ],
         market: [
@@ -684,7 +688,7 @@
           { id: "m_2", seller: "Morwenna", name: "Guadaña del Ocaso", slot: "weapon", rarity: "epico", power: 28, price: 52 },
           { id: "m_3", seller: "DorianX", name: "Sello del Abismo", slot: "armor", rarity: "excelente", power: 42, price: 95 }
         ],
-        mob: { name: "Centinela de Cirios Nv.1", hp: 73, maxHp: 73, isRaid: false, isBoss: false },
+        mob: { name: "Bárbaro de Cirios Nv.1", hp: 73, maxHp: 73, isRaid: false, isBoss: false },
         allyHp: 135,
         logs: ["Has entrado a Cursed Crypt. Encadena golpes para elevar tu Racha Penitente."]
       };
@@ -696,7 +700,7 @@
     let animState = {
       t: 0,
       px: 215,
-      py: 190,
+      py: 184,
       vx: 0,
       vy: 0,
       grounded: true,
@@ -973,20 +977,20 @@
       }
 
       const hitX = 480;
-      const hitY = 190;
+      const hitY = 184;
 
       state.mob.hp = Math.max(0, state.mob.hp - dmg);
       animState.allyRecoil = 10;
       animState.mobRecoil = 12;
       animState.slash = {
-        x: hitX - 18,
+        x: hitX - 22,
         y: hitY - 4,
         color: isSkill ? "#38bdf8" : wRarity.color,
         life: 0.24,
         isSkill
       };
       spawnBurst(hitX, hitY - 8, isSkill ? "#38bdf8" : wRarity.color, isSkill ? 20 : 11);
-      spawnFloat(hitX - 18 + (Math.random() * 20 - 10), hitY - 44, `-${dmg}${crit ? "!" : ""}`, crit ? "#facc15" : "#fca5a5");
+      spawnFloat(hitX - 18 + (Math.random() * 20 - 10), hitY - 52, `-${dmg}${crit ? "!" : ""}`, crit ? "#facc15" : "#fca5a5");
 
       if (state.mob.hp <= 0) {
         const d = DIFFS[state.diff] || DIFFS.normal;
@@ -1003,7 +1007,7 @@
           const slot = Math.random() < 0.5 ? "weapon" : "armor";
           const itemPwr = Math.round((8 + state.level * 1.1) * rar.mult);
           const itemName = slot === "weapon"
-            ? `${cls.weaponEs.split(" ")[0]} de ${getZoneByLevel(state.level).es.split(" ")[0]}`
+            ? `Mandoble de ${getZoneByLevel(state.level).es.split(" ")[0]}`
             : `Coraza de ${getZoneByLevel(state.level).es.split(" ")[0]}`;
           const item = {
             id: "loot_" + Date.now() + "_" + Math.floor(Math.random() * 999),
@@ -1207,7 +1211,7 @@
       renderLog();
     }
 
-    /* ==================== MOTOR PIXEL ART DETALLADO (GRILLA 640x272) ==================== */
+    /* ==================== MOTOR PIXEL ART CLÁSICO 16-BIT (CONTOUR + CEL SHADING) ==================== */
 
     function px(ctx, x, y, w = 2, h = 2, color) {
       ctx.fillStyle = color;
@@ -1238,23 +1242,19 @@
       const bx = Math.max(12, Math.min(640 - boxW - 12, Math.round(x)));
       const by = Math.max(26, Math.round(y - boxH - 12));
 
-      // Sombra y marco de pixel art
-      px(ctx, bx + 4, by + 4, boxW, boxH, "rgba(0, 0, 0, 0.75)");
+      px(ctx, bx + 4, by + 4, boxW, boxH, "rgba(0, 0, 0, 0.78)");
       px(ctx, bx, by, boxW, boxH, "#120e1b");
       ctx.strokeStyle = accent;
       ctx.lineWidth = 2;
       ctx.strokeRect(bx + 1, by + 1, boxW - 2, boxH - 2);
 
-      // Colita hacia el NPC
       px(ctx, bx + 28, by + boxH, 10, 4, "#120e1b");
       px(ctx, bx + 30, by + boxH + 4, 6, 3, accent);
 
-      // Nombre del NPC
       ctx.fillStyle = "#f3d678";
       ctx.font = "bold 12px monospace";
       ctx.fillText(speaker.toUpperCase(), bx + 10, by + 16);
 
-      // Líneas del diálogo
       ctx.fillStyle = "#f4efe6";
       ctx.font = "12px monospace";
       lines.forEach((ln, idx) => {
@@ -1270,20 +1270,26 @@
       ctx.translate(Math.round(x), Math.round(y));
       ctx.scale(2, 2);
 
-      px(ctx, -8, 14, 16, 2, "rgba(0,0,0,0.65)");
-      // Túnica larga con pliegues
-      px(ctx, -5, -6, 10, 20, "#241d33");
-      px(ctx, -6, 4, 12, 10, "#191424");
-      px(ctx, -1, -5, 2, 18, "#d4af37");
+      const ink = "#09070e";
+      px(ctx, -9, 15, 18, 3, "rgba(0,0,0,0.68)");
+
+      // Contorno y túnica de peregrino
+      px(ctx, -6, -6, 12, 21, ink);
+      px(ctx, -5, -5, 10, 19, "#322847");
+      px(ctx, -4, -5, 3, 19, "#4c3e6b");
+      px(ctx, -1, -5, 2, 19, "#d4af37");
+
       // Capucha y rostro
-      px(ctx, -4, -14, 8, 8, "#3a304d");
-      px(ctx, -3, -12, 6, 5, "#d8c3af");
-      px(ctx, 1, -10, 2, 1, "#120e18");
-      // Báculo y linterna colgante
-      px(ctx, 6, -15, 2, 29, "#7c5c3b");
-      px(ctx, 5, -17, 4, 3, "#d4af37");
-      px(ctx, 8, -3, 4, 5, "#b45309");
-      px(ctx, 9, -2, 2, 3, torchColor);
+      px(ctx, -5, -15, 10, 10, ink);
+      px(ctx, -4, -14, 8, 8, "#473b61");
+      px(ctx, -3, -12, 6, 5, "#e3c5ad");
+      px(ctx, 1, -10, 2, 1, ink);
+
+      // Bastón con farol
+      px(ctx, 7, -17, 3, 32, ink);
+      px(ctx, 8, -16, 1, 30, "#9c7248");
+      px(ctx, 8, -3, 5, 6, "#d4af37");
+      px(ctx, 9, -2, 3, 4, torchColor);
 
       ctx.restore();
     }
@@ -1293,8 +1299,10 @@
         scale = 1,
         hairColor = "#e2e8f0",
         accent = "#e11d48",
-        robe = "#470e1e",
-        trim = "#fb7185",
+        robe = "#7f1d1d",
+        trim = "#fda4af",
+        skin = "#e7b99a",
+        skinDark = "#b47b5c",
         armorColor = null,
         weaponColor = null,
         clsKey = "flagellant",
@@ -1304,90 +1312,116 @@
         vx = 0
       } = opts;
 
+      const ink = "#09070e";
       const bodyRobe = armorColor || robe;
       const edgeTrim = weaponColor || trim;
 
       ctx.save();
       ctx.imageSmoothingEnabled = false;
       ctx.translate(Math.round(x - recoil), Math.round(y + bob));
-      ctx.scale(scale * 2, scale * 2);
+      ctx.scale(scale * 2.25, scale * 2.25);
 
       // Sombra en suelo
-      px(ctx, -10, 14, 20, 3, "rgba(0, 0, 0, 0.68)");
+      px(ctx, -10, 15, 20, 3, "rgba(0, 0, 0, 0.72)");
 
-      // Capa penitente con borde y movimiento
+      // Capa / taparrabos con contorno oscuro
       const capeShift = vx > 20 ? -2 : vx < -20 ? 2 : (Math.sin(animState.t * 5) > 0 ? 1 : 0);
-      px(ctx, -9 + capeShift, -6, 6, 19, "#140d18");
-      px(ctx, -8 + capeShift, -5, 4, 17, bodyRobe);
-      px(ctx, -9 + capeShift, 11, 5, 3, accent);
+      px(ctx, -9 + capeShift, -6, 6, 18, ink);
+      px(ctx, -8 + capeShift, -5, 4, 16, bodyRobe);
+      px(ctx, -8 + capeShift, -5, 1, 16, edgeTrim);
 
-      // Piernas con musleras y botas
+      // Piernas con contorno y botas
       const step = Math.abs(vx) > 15 ? (Math.sin(animState.t * 16) > 0 ? 2 : -2) : 0;
-      px(ctx, -5, 7 + step, 4, 7, "#1e1929");
-      px(ctx, -5, 7 + step, 1, 7, "#475569");
-      px(ctx, 1, 7 - step, 4, 7, "#1e1929");
-      px(ctx, 1, 7 - step, 1, 7, "#475569");
-      px(ctx, -6, 13 + step, 5, 2, "#64748b");
-      px(ctx, 1, 13 - step, 5, 2, "#64748b");
+      px(ctx, -6, 6 + step, 5, 9, ink);
+      px(ctx, -5, 7 + step, 3, 4, skin);
+      px(ctx, -5, 11 + step, 3, 3, "#475569");
+      px(ctx, -6, 13 + step, 5, 2, "#94a3b8");
 
-      // Coraza / torso con sombreado y filo
-      px(ctx, -6, -7, 12, 15, "#0e0a14");
-      px(ctx, -5, -6, 10, 13, bodyRobe);
-      px(ctx, -5, -6, 1, 13, "rgba(255,255,255,0.22)");
-      px(ctx, 4, -6, 1, 13, "rgba(0,0,0,0.45)");
-      px(ctx, -1, -6, 2, 13, edgeTrim);
-      px(ctx, -4, 0, 8, 2, "#d4af37");
+      px(ctx, 1, 6 - step, 5, 9, ink);
+      px(ctx, 2, 7 - step, 3, 4, skinDark);
+      px(ctx, 2, 11 - step, 3, 3, "#334155");
+      px(ctx, 1, 13 - step, 5, 2, "#94a3b8");
 
-      // Hombreras elaboradas
-      px(ctx, -8, -7, 4, 5, "#2b233d");
-      px(ctx, -8, -8, 4, 1, edgeTrim);
-      px(ctx, 4, -7, 4, 5, "#2b233d");
-      px(ctx, 4, -8, 4, 1, edgeTrim);
+      // Torso heroico con contorno y sombreado
+      px(ctx, -7, -7, 14, 14, ink);
+      px(ctx, -6, -6, 12, 12, skin);
+      px(ctx, 2, -6, 4, 12, skinDark);
+      px(ctx, -5, -5, 9, 5, bodyRobe);
+      px(ctx, -5, -5, 2, 5, edgeTrim);
+      // Cinturón con hebilla
+      px(ctx, -6, 1, 12, 3, "#3b2314");
+      px(ctx, -1, 1, 3, 3, "#facc15");
 
-      // Cabeza, capirote/corona y melena
-      px(ctx, -4, -14, 8, 7, "#e0cbb8");
-      px(ctx, -4, -14, 1, 7, "#f7ebe0");
-      px(ctx, 3, -14, 1, 7, "#b59b84");
-      px(ctx, -5, -17, 10, 4, hairColor);
+      // Hombreras metálicas con contorno
+      px(ctx, -9, -8, 5, 6, ink);
+      px(ctx, -8, -7, 3, 4, "#94a3b8");
+      px(ctx, -8, -7, 3, 1, "#f8fafc");
+
+      px(ctx, 4, -8, 5, 6, ink);
+      px(ctx, 5, -7, 3, 4, "#64748b");
+      px(ctx, 5, -7, 3, 1, edgeTrim);
+
+      // Brazo y mano con contorno
+      px(ctx, 5, -2, 5, 5, ink);
+      px(ctx, 6, -1, 3, 3, skin);
+
+      // Cabeza y melena / sombrero clásico
+      px(ctx, -5, -15, 10, 8, ink);
+      px(ctx, -4, -14, 8, 6, skin);
+      px(ctx, 2, -14, 2, 6, skinDark);
+
+      // Melena / tocado con contorno y volumen
+      px(ctx, -7, -18, 13, 5, ink);
+      px(ctx, -6, -17, 11, 3, hairColor);
+      px(ctx, -7, -15, 3, 9, ink);
       px(ctx, -6, -14, 2, 7, hairColor);
-      px(ctx, -3, -19, 6, 2, "#d4af37");
 
-      // Rasgos
+      // Ojo y rasgo
+      px(ctx, 1, -11, 2, 2, ink);
+      px(ctx, 2, -11, 1, 1, "#ffffff");
       if (trait === "scar") {
-        px(ctx, 1, -13, 1, 4, "#991b1b");
+        px(ctx, 0, -13, 1, 4, "#b91c1c");
       } else if (trait === "ash_eyes") {
-        px(ctx, 1, -11, 2, 1, "#f8fafc");
+        px(ctx, 1, -11, 2, 1, "#38bdf8");
       } else if (trait === "blood_mark") {
-        px(ctx, 1, -11, 2, 2, "#ef4444");
-      } else {
-        px(ctx, 1, -11, 2, 1, "#1e1b24");
+        px(ctx, 1, -10, 2, 2, "#ef4444");
       }
 
-      // Armas detalladas con empuñadura y filo
+      // Armas grandes con contorno negro (estilo RPG 16-bit)
       if (clsKey === "flagellant") {
-        px(ctx, 6, -4, 2, 3, "#d4af37");
-        px(ctx, 8, -3, 6, 1, edgeTrim);
-        px(ctx, 14, -2, 3, 2, accent);
-        px(ctx, 17, 0, 2, 5, edgeTrim);
+        // Espada ancha y flagelo
+        px(ctx, 8, -16, 4, 15, ink);
+        px(ctx, 9, -15, 2, 13, edgeTrim || "#e2e8f0");
+        px(ctx, 9, -15, 1, 13, "#ffffff");
+        px(ctx, 7, -2, 6, 2, "#facc15");
+        px(ctx, 9, 0, 2, 3, "#7c2d12");
       } else if (clsKey === "inquisitor") {
-        px(ctx, 6, -13, 2, 16, "#94a3b8");
-        px(ctx, 5, -17, 5, 5, edgeTrim);
-        px(ctx, 6, -16, 3, 1, "#fef08a");
-        px(ctx, 5, 1, 4, 2, "#d4af37");
+        // Maza pesada de guerra
+        px(ctx, 8, -14, 3, 16, ink);
+        px(ctx, 9, -13, 1, 14, "#9c7248");
+        px(ctx, 6, -18, 7, 6, ink);
+        px(ctx, 7, -17, 5, 4, edgeTrim || "#cbd5e1");
+        px(ctx, 8, -16, 2, 2, "#fef08a");
       } else if (clsKey === "gravekeeper") {
-        px(ctx, 6, -16, 2, 24, "#94a3b8");
-        px(ctx, 1, -18, 11, 3, edgeTrim);
-        px(ctx, 1, -15, 2, 5, "#f1f5f9");
-        px(ctx, 5, 2, 4, 2, "#d4af37");
+        // Guadaña curva imponente
+        px(ctx, 8, -17, 3, 20, ink);
+        px(ctx, 9, -16, 1, 18, "#9c7248");
+        px(ctx, 1, -19, 11, 4, ink);
+        px(ctx, 2, -18, 9, 2, edgeTrim || "#e2e8f0");
+        px(ctx, 1, -16, 3, 6, "#f8fafc");
       } else if (clsKey === "weaver") {
-        px(ctx, 6, -15, 2, 23, "#8b6742");
-        px(ctx, 5, -19, 5, 4, edgeTrim);
-        px(ctx, 6, -18, 3, 2, "#fae8ff");
+        // Báculo mágico con orbe brillante
+        px(ctx, 8, -16, 3, 19, ink);
+        px(ctx, 9, -15, 1, 17, "#9c7248");
+        px(ctx, 6, -21, 7, 6, ink);
+        px(ctx, 7, -20, 5, 4, edgeTrim || "#c084fc");
+        px(ctx, 8, -19, 2, 2, "#ffffff");
       } else {
-        px(ctx, 6, -5, 8, 2, "#e2e8f0");
-        px(ctx, 13, -5, 2, 1, "#ffffff");
-        px(ctx, 5, -5, 2, 3, "#d4af37");
-        px(ctx, 6, 2, 7, 2, edgeTrim);
+        // Espada larga + daga
+        px(ctx, 8, -15, 3, 14, ink);
+        px(ctx, 9, -14, 1, 12, edgeTrim || "#f8fafc");
+        px(ctx, 7, -2, 5, 2, "#facc15");
+        px(ctx, 11, -6, 4, 2, "#bae6fd");
       }
 
       ctx.restore();
@@ -1395,69 +1429,76 @@
 
     function drawPixelEnemy(ctx, x, y, opts) {
       const {
-        enemyType = "sentinel",
+        enemyType = "barbarian",
         isBoss = false,
         isRaid = false,
         bob = 0,
         recoil = 0
       } = opts;
 
-      const scale = (isBoss ? 1.5 : isRaid ? 1.25 : 1.05) * 2;
-      const accent = isBoss ? "#facc15" : isRaid ? "#f43f5e" : "#cbd5e1";
+      const ink = "#09070e";
+      const scale = (isBoss ? 1.45 : isRaid ? 1.24 : 1.05) * 2.25;
+      const accent = isBoss ? "#facc15" : isRaid ? "#f43f5e" : "#e2e8f0";
 
       ctx.save();
       ctx.imageSmoothingEnabled = false;
       ctx.translate(Math.round(x + recoil), Math.round(y + bob));
       ctx.scale(scale, scale);
 
-      // Aura de jefe o raid
       if (isBoss || isRaid) {
-        px(ctx, -11, -18, 22, 34, isBoss ? "rgba(250, 204, 21, 0.12)" : "rgba(244, 63, 94, 0.12)");
+        px(ctx, -12, -20, 24, 36, isBoss ? "rgba(250, 204, 21, 0.14)" : "rgba(244, 63, 94, 0.14)");
       }
 
-      px(ctx, -11, 14, 22, 3, "rgba(0, 0, 0, 0.7)");
+      px(ctx, -11, 15, 22, 3, "rgba(0, 0, 0, 0.72)");
 
-      if (enemyType === "sentinel") {
-        // Centinela acorazado con visor carmesí y alabarda
-        px(ctx, -7, -12, 14, 26, "#181422");
-        px(ctx, -6, -11, 12, 24, "#3a304d");
-        px(ctx, -6, -11, 2, 24, "#5b4d78");
-        px(ctx, -5, -7, 9, 2, "#ef4444");
-        px(ctx, -3, -7, 4, 1, "#fecaca");
-        px(ctx, -8, -14, 16, 3, accent);
-        px(ctx, -10, -14, 2, 24, "#94a3b8");
-      } else if (enemyType === "acolyte") {
-        // Acólito óseo con manto y calavera
-        px(ctx, -6, -13, 12, 27, "#162024");
-        px(ctx, -8, 3, 16, 11, "#10171a");
-        px(ctx, -4, -15, 8, 7, "#e2e8f0");
-        px(ctx, -3, -12, 2, 2, "#09070e");
-        px(ctx, 1, -12, 2, 2, "#09070e");
-        px(ctx, -9, -4, 2, 12, "#34d399");
-      } else if (enemyType === "headsman") {
-        // Verdugo con capucha carmesí y hacha pesada
-        px(ctx, -7, -13, 14, 27, "#1d0910");
-        px(ctx, -6, -12, 12, 25, "#3b1220");
-        px(ctx, -4, -16, 8, 6, "#16080c");
-        px(ctx, -2, -14, 4, 2, "#fb7185");
-        px(ctx, -12, -14, 6, 11, "#cbd5e1");
-        px(ctx, -13, -15, 7, 2, "#f8fafc");
-        px(ctx, -10, -4, 2, 18, "#7c5c3b");
+      if (enemyType === "barbarian") {
+        // Villano bárbaro con casco con cuernos y hacha/espada
+        px(ctx, -7, -7, 14, 22, ink);
+        px(ctx, -6, -6, 12, 12, "#c89678");
+        px(ctx, -6, -6, 3, 12, "#e5b89b");
+        px(ctx, -6, 3, 12, 11, "#7c2d12");
+        px(ctx, -7, -15, 14, 9, ink);
+        px(ctx, -6, -14, 12, 7, "#94a3b8");
+        // Cuernos
+        px(ctx, -9, -18, 3, 5, "#f1f5f9");
+        px(ctx, 6, -18, 3, 5, "#f1f5f9");
+        px(ctx, -4, -11, 2, 2, "#ef4444");
+        px(ctx, -1, -11, 2, 2, "#ef4444");
+        // Arma del villano
+        px(ctx, -12, -16, 4, 20, ink);
+        px(ctx, -11, -15, 2, 18, "#cbd5e1");
+      } else if (enemyType === "warlock") {
+        // Hechicero oscuro con túnica púrpura/esmeralda y báculo
+        px(ctx, -8, -14, 16, 29, ink);
+        px(ctx, -7, -13, 14, 27, "#3b1c5e");
+        px(ctx, -5, -13, 4, 27, "#582c8a");
+        px(ctx, -5, -11, 8, 5, "#cbd5e1");
+        px(ctx, -3, -9, 2, 2, "#34d399");
+        px(ctx, -12, -18, 3, 24, "#d4af37");
+        px(ctx, -13, -21, 5, 4, "#34d399");
+      } else if (enemyType === "knight") {
+        // Caballero caído con armadura oscura y mandoble
+        px(ctx, -8, -14, 16, 29, ink);
+        px(ctx, -7, -13, 14, 27, "#334155");
+        px(ctx, -6, -12, 4, 25, "#64748b");
+        px(ctx, -5, -10, 8, 3, "#e11d48");
+        px(ctx, -13, -17, 4, 22, ink);
+        px(ctx, -12, -16, 2, 20, "#f8fafc");
       } else {
-        // Arconte oscuro con hombreras rúnicas y corona
-        px(ctx, -8, -16, 16, 30, "#170b26");
-        px(ctx, -6, -15, 12, 28, "#2c1647");
-        px(ctx, -4, -19, 8, 5, "#c084fc");
-        px(ctx, -2, -13, 4, 3, "#f0abfc");
-        px(ctx, -10, -6, 3, 11, accent);
-        px(ctx, 7, -6, 3, 11, accent);
+        // Draco / Guardián de la cripta
+        px(ctx, -9, -16, 18, 31, ink);
+        px(ctx, -8, -15, 16, 29, "#4c1d95");
+        px(ctx, -6, -14, 5, 27, "#7e22ce");
+        px(ctx, -8, -19, 4, 5, "#facc15");
+        px(ctx, 4, -19, 4, 5, "#facc15");
+        px(ctx, -5, -11, 3, 2, "#fde047");
       }
 
       if (isBoss) {
-        px(ctx, -7, -22, 14, 3, "#d4af37");
-        px(ctx, -6, -25, 2, 3, "#ef4444");
-        px(ctx, -1, -26, 2, 4, "#facc15");
-        px(ctx, 4, -25, 2, 3, "#ef4444");
+        px(ctx, -7, -23, 14, 3, "#d4af37");
+        px(ctx, -6, -26, 2, 3, "#ef4444");
+        px(ctx, -1, -27, 2, 4, accent);
+        px(ctx, 4, -26, 2, 3, "#ef4444");
       }
 
       ctx.restore();
@@ -1468,7 +1509,7 @@
       const aR = RARITIES.find(r => r.id === state.equippedArmor?.rarity);
       return {
         weaponColor: wR && wR.id !== "comun" ? wR.color : null,
-        armorColor: aR && aR.id !== "comun" ? aR.color + "44" : null
+        armorColor: aR && aR.id !== "comun" ? aR.color : null
       };
     }
 
@@ -1480,14 +1521,16 @@
 
       const c = CLASSES[state.charClass] || CLASSES.flagellant;
       const eqCols = getEquippedColors();
-      const scale = (SIZE_SCALE[state.bodySize] || 1.0) * 1.38;
+      const scale = (SIZE_SCALE[state.bodySize] || 1.0) * 1.12;
 
-      drawPixelHero(ctx, 32, 44, {
+      drawPixelHero(ctx, 36, 48, {
         scale,
         hairColor: state.hairColor,
         accent: c.accent,
         robe: c.robe,
         trim: c.trim,
+        skin: c.skin,
+        skinDark: c.skinDark,
         armorColor: eqCols.armorColor,
         weaponColor: eqCols.weaponColor,
         clsKey: state.charClass,
@@ -1508,7 +1551,6 @@
 
       ctx.imageSmoothingEnabled = false;
 
-      // 1. Fondo y mampostería detallada de la región
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, z.bgTop);
       grad.addColorStop(1, z.bgBot);
@@ -1524,7 +1566,6 @@
         }
       }
 
-      // 2. Vitrales ojivales góticos
       for (const x of [132, 320, 508]) {
         px(ctx, x - 28, 70, 56, groundY - 70, z.glass + "55");
         px(ctx, x - 20, 54, 40, 18, z.glass + "66");
@@ -1536,14 +1577,12 @@
         px(ctx, x - 28, 118, 56, 2, "rgba(212, 175, 55, 0.28)");
       }
 
-      // 3. Pilares con capiteles
       for (const colX of [32, 224, 416, 596]) {
         px(ctx, colX, 0, 16, groundY, "#0b0811");
         px(ctx, colX - 3, 0, 22, 10, "#1c1629");
         px(ctx, colX + 14, 0, 2, groundY, "rgba(255,255,255,0.06)");
       }
 
-      // 4. Antorchas con iluminación cálida y llama animada
       const flicker = Math.sin(animState.t * 11) * 4;
       for (const tx of [132, 320, 508]) {
         const g = ctx.createRadialGradient(tx, 94, 2, tx, 94, 48 + flicker);
@@ -1559,17 +1598,14 @@
         px(ctx, tx - 2, 97, 4, 10, "#e2e8f0");
       }
 
-      // 5. Suelo de losas con borde dorado
       px(ctx, 0, groundY, w, h - groundY, "#120e1a");
       px(ctx, 0, groundY, w, 2, "rgba(212, 175, 55, 0.42)");
       for (let tileX = 0; tileX < w; tileX += 48) {
         px(ctx, tileX, groundY + 2, 2, h - groundY, "rgba(255, 255, 255, 0.05)");
       }
 
-      // 6. NPC del Santuario
-      drawPixelNpc(ctx, 76, groundY - 28, z.torch);
+      drawPixelNpc(ctx, 76, groundY - 30, z.torch);
 
-      // Etiqueta superior de región y racha
       ctx.fillStyle = "#f4efe6";
       ctx.font = "bold 13px monospace";
       ctx.fillText(`${z.es.toUpperCase()} · NV.${state.level}`, 14, 20);
@@ -1578,29 +1614,31 @@
         ctx.fillText(`RACHA x${state.combo}`, w - 120, 20);
       }
 
-      // Estelas de Dash
       for (const ghost of animState.afterimages) {
         ctx.save();
         ctx.globalAlpha = ghost.life * 0.45;
         drawPixelHero(ctx, ghost.x, ghost.y, {
-          scale: (SIZE_SCALE[state.bodySize] || 1.0) * 1.15,
+          scale: (SIZE_SCALE[state.bodySize] || 1.0) * 1.0,
           hairColor: c.trim,
           accent: c.accent,
           robe: c.robe,
           trim: c.trim,
+          skin: c.skin,
+          skinDark: c.skinDark,
           clsKey: state.charClass,
           trait: "none"
         });
         ctx.restore();
       }
 
-      // Héroe
       drawPixelHero(ctx, animState.px, animState.py, {
-        scale: (SIZE_SCALE[state.bodySize] || 1.0) * 1.15,
+        scale: (SIZE_SCALE[state.bodySize] || 1.0) * 1.0,
         hairColor: state.hairColor,
         accent: c.accent,
         robe: c.robe,
         trim: c.trim,
+        skin: c.skin,
+        skinDark: c.skinDark,
         armorColor: eqCols.armorColor,
         weaponColor: eqCols.weaponColor,
         clsKey: state.charClass,
@@ -1610,8 +1648,7 @@
         vx: animState.vx
       });
 
-      // Villano / Jefe / Raid
-      drawPixelEnemy(ctx, 480, groundY - 28, {
+      drawPixelEnemy(ctx, 480, groundY - 32, {
         enemyType: z.enemyType,
         isBoss: state.mob.isBoss,
         isRaid: state.mob.isRaid,
@@ -1619,7 +1656,6 @@
         recoil: animState.mobRecoil
       });
 
-      // Tajo
       if (animState.slash && animState.slash.life > 0) {
         ctx.save();
         ctx.strokeStyle = animState.slash.color;
@@ -1631,7 +1667,6 @@
         ctx.restore();
       }
 
-      // Partículas
       for (const p of animState.particles) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.life);
@@ -1639,7 +1674,6 @@
         ctx.restore();
       }
 
-      // Números flotantes legibles
       for (const f of animState.floats) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, f.life * 1.4);
@@ -1651,9 +1685,8 @@
         ctx.restore();
       }
 
-      // Burbuja de diálogo del NPC legible
       if (animState.npcBubble && animState.npcBubble.ttl > 0) {
-        drawDialogueBubble(ctx, 56, groundY - 64, animState.npcBubble.speaker, animState.npcBubble.text, z.torch);
+        drawDialogueBubble(ctx, 56, groundY - 72, animState.npcBubble.speaker, animState.npcBubble.text, z.torch);
       }
     }
 
@@ -1699,7 +1732,7 @@
         }
       }
 
-      const groundY = 190;
+      const groundY = 184;
       const moveLeft = keys["KeyA"] || keys["ArrowLeft"];
       const moveRight = keys["KeyD"] || keys["ArrowRight"];
 
