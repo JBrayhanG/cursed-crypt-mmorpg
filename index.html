@@ -15,7 +15,6 @@
       --muted: #9f96b0;
       --gold: #d4af37;
       --gold-soft: #f3d678;
-      --crimson: #b91c1c;
       --excelente: #38bdf8;
       --epico: #c084fc;
       --raro: #34d399;
@@ -47,7 +46,6 @@
     }
 
     .hero-banner {
-      position: relative;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -110,7 +108,6 @@
       box-shadow: 0 0 14px rgba(212, 175, 55, 0.16);
     }
     button:active:not(:disabled) { transform: translateY(1px); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     button.primary {
       background: linear-gradient(180deg, #e7c656 0%, #bd9522 100%);
@@ -415,24 +412,20 @@
     </header>
 
     <div class="hud">
-      <div class="hud-box"><span id="lblHero">Portador</span><strong id="hudName">Kaelen</strong></div>
-      <div class="hud-box"><span id="lblClass">Orden / Clase</span><strong id="hudClass">Flagelante</strong></div>
-      <div class="hud-box"><span id="lblZone">Región y Nv.</span><strong id="hudZone">Nv. 1</strong></div>
-      <div class="hud-box"><span id="lblPower">Poder Total</span><strong id="hudPower">36</strong></div>
-      <div class="hud-box"><span id="lblCombo">Racha Penitente</span><strong id="hudCombo">x1 (0)</strong></div>
-      <div class="hud-box"><span id="lblDiamonds">Diamantes de Sangre</span><strong id="hudDiamonds">44</strong></div>
-      <div class="hud-box"><span id="lblPvp">Sellos / Rating</span><strong id="hudPvp">1000</strong></div>
+      <div class="hud-box"><span>Portador</span><strong id="hudName">Kaelen</strong></div>
+      <div class="hud-box"><span>Orden / Clase</span><strong id="hudClass">Flagelante</strong></div>
+      <div class="hud-box"><span>Región y Nv.</span><strong id="hudZone">Nv. 1</strong></div>
+      <div class="hud-box"><span>Poder Total</span><strong id="hudPower">36</strong></div>
+      <div class="hud-box"><span>Racha Penitente</span><strong id="hudCombo">x1 (0)</strong></div>
+      <div class="hud-box"><span>Diamantes de Sangre</span><strong id="hudDiamonds">44</strong></div>
+      <div class="hud-box"><span>Sellos / Rating</span><strong id="hudPvp">1000</strong></div>
     </div>
 
     <div class="layout">
       <div>
         <div class="card">
-          <h2 id="hCreate">Portador y Orden</h2>
-
-          <div class="lore-strip" id="loreQuote">
-            “Cada herida abierta en su propio manto aviva la llama carmesí contra los impuros.”
-          </div>
-
+          <h2>Portador y Orden</h2>
+          <div class="lore-strip" id="loreQuote">“Cada herida abierta en su propio manto aviva la llama carmesí contra los impuros.”</div>
           <div class="avatar-preview">
             <canvas id="avatarCanvas" width="76" height="88"></canvas>
             <div class="ui-sans" style="font-size:0.82rem;color:var(--muted);">
@@ -444,12 +437,12 @@
           </div>
 
           <div class="field">
-            <label for="charName" id="lblNameInput">Nombre del portador</label>
+            <label for="charName">Nombre del portador</label>
             <input type="text" id="charName" value="Kaelen" maxlength="18" oninput="updateCustom()">
           </div>
 
           <div class="field">
-            <label for="charClass" id="lblClassSelect">Orden / Clase (5 Clases)</label>
+            <label for="charClass">Orden / Clase (5 Clases)</label>
             <select id="charClass" onchange="applyClassPreset()">
               <option value="flagellant">1. Flagelante · Mandoble / Látigo</option>
               <option value="inquisitor">2. Inquisidor · Maza del Juicio</option>
@@ -462,7 +455,7 @@
           <div class="passive-box" id="classPassiveBox"></div>
 
           <div class="field">
-            <label for="hairColor" id="lblHair">Melena / Capirote</label>
+            <label for="hairColor">Melena / Capirote</label>
             <select id="hairColor" onchange="updateCustom()">
               <option value="#e2e8f0">Ceniza Pálida</option>
               <option value="#dc2626">Carmesí Ardiente</option>
@@ -472,7 +465,7 @@
           </div>
 
           <div class="field">
-            <label for="bodySize" id="lblSize">Complexión</label>
+            <label for="bodySize">Complexión</label>
             <select id="bodySize" onchange="updateCustom()">
               <option value="slender">Esbelto (0.92x)</option>
               <option value="standard" selected>Estándar (1.02x)</option>
@@ -481,157 +474,8 @@
           </div>
 
           <div class="field">
-            <label for="charTrait" id="lblTrait">Marca / Rasgo</label>
+            <label for="charTrait">Marca / Rasgo</label>
             <select id="charTrait" onchange="updateCustom()">
               <option value="scar">Cicatriz Penitente</option>
               <option value="ash_eyes">Ojos de Ceniza</option>
-              <option value="blood_mark">Marca de Sangre</option>
-              <option value="none">Sin Marca</option>
-            </select>
-          </div>
-
-          <button class="primary" style="width:100%;" onclick="confirmCharacter()" id="btnSaveChar">
-            Consagrar Portador
-          </button>
-        </div>
-
-        <div class="card">
-          <h2 id="hAltar">Altar de Sangre y Reliquias</h2>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <button onclick="upgradeStat('pwr')" id="btnUpPwr">Forjar Filo (+6 Poder) · 10 ◆</button>
-            <button onclick="upgradeStat('hp')" id="btnUpHp">Consagrar Vitalidad (+25 HP) · 10 ◆</button>
-            <button onclick="unlockRelic()" id="btnRelic">Despertar Reliquia Metroidvania · 15 ◆</button>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <div class="card">
-          <h2 id="hFarm">Cámara de Caza, Sellos y Jefes</h2>
-
-          <div class="btn-row" style="margin-bottom:10px;">
-            <select id="zoneSelect" onchange="changeZone(this.value)">
-              <option value="1">I · Atrio de los Cirios (Nv. 1–40)</option>
-              <option value="41">II · Osario del Silencio (Nv. 41–80)</option>
-              <option value="81">III · Catacumbas de Sangre (Nv. 81–140)</option>
-              <option value="141">IV · Abismo del Penitente (Nv. 141–200)</option>
-            </select>
-
-            <select id="diffSelect" onchange="changeDiff(this.value)">
-              <option value="normal">Dificultad: Normal (1.0x)</option>
-              <option value="nightmare">Dificultad: Pesadilla (1.6x)</option>
-              <option value="abyssal">Dificultad: Abisal (2.4x)</option>
-            </select>
-
-            <button onclick="stepZoneLevel()" id="btnLvlUp">Subir Nv. (+1)</button>
-            <button class="danger" onclick="summonBoss()" id="btnBoss">Invocar Jefe de Región</button>
-          </div>
-
-          <div class="relic-strip" id="relicStrip"></div>
-
-          <div class="stage-wrap">
-            <canvas id="stageCanvas" width="640" height="272"></canvas>
-            <div class="stage-hud">
-              <div class="hp-row">
-                <div>
-                  <strong id="allyName">Kaelen</strong> <span id="allyStats" style="color:var(--muted);font-size:0.8rem;"></span>
-                  <div class="bar"><div class="bar-fill ally" id="allyHpBar"></div></div>
-                </div>
-                <div>
-                  <strong id="mobName">Bárbaro de Cirios Nv.1</strong> <span id="mobStats" style="color:var(--muted);font-size:0.8rem;"></span>
-                  <div class="bar"><div class="bar-fill" id="mobHpBar"></div></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="controls-hint">
-            <span>Mover: <strong>A/D</strong> o <strong>←/→</strong> · Saltar / Doble Salto: <strong>W/Espacio</strong> · Bajar repisa: <strong>S/↓</strong> · Dash: <strong>Shift/K</strong> · Golpe: <strong>J</strong></span>
-            <div style="display:flex;gap:6px;">
-              <button onclick="talkToNpc()" style="padding:3px 9px;font-size:0.75rem;">Hablar con NPC</button>
-              <button onclick="triggerDash()" style="padding:3px 9px;font-size:0.75rem;">Dash</button>
-            </div>
-          </div>
-
-          <div class="btn-row">
-            <button class="primary" onclick="combatTick()" id="btnStrike">Asestar Golpe</button>
-            <button class="skill" onclick="useClassSkill()" id="btnSkill">Arte de Orden</button>
-            <button class="danger" onclick="summonRaid()" id="btnRaid">Invocar Raid</button>
-            <button onclick="duelPvp()" id="btnPvp">Duelo de Sangre (PvP)</button>
-          </div>
-        </div>
-
-        <div class="two-col">
-          <div class="card">
-            <h2 id="hGear">Armas, Armaduras y Mochila</h2>
-            <div id="equippedSummary" class="ui-sans" style="font-size:0.85rem;margin-bottom:10px;color:var(--muted);"></div>
-            <div class="list" id="bagList"></div>
-          </div>
-
-          <div class="card">
-            <h2 id="hMarket">Mercado de Peregrinos (2P · Comisión)</h2>
-            <div class="list" id="marketList"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2 id="hLog">Crónica de la Cripta</h2>
-          <div class="log" id="logBox"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const SAVE_KEY = "cursed_crypt_metroidvania_v13";
-
-    const CLASSES = {
-      flagellant: {
-        es: "Flagelante", en: "Flagellant",
-        weaponEs: "Hoja y Flagelo Carmesí", weaponEn: "Crimson Blade & Scourge",
-        loreEs: "“Cada herida abierta en su propio manto aviva la llama carmesí contra los impuros.”",
-        passiveEs: "Pasiva: Sangrado carmesí (+18% poder) y mayor impulso en racha penitente.",
-        passiveEn: "Passive: Crimson bleed (+18% power) and stronger penitence combo scaling.",
-        skillEs: "Flagelo Carmesí", skillEn: "Crimson Scourge",
-        basePwr: 16, baseHp: 135,
-        accent: "#e11d48", robe: "#7f1d1d", trim: "#fda4af", skin: "#e7b99a", skinDark: "#b47b5c"
-      },
-      inquisitor: {
-        es: "Inquisidor", en: "Inquisitor",
-        weaponEs: "Maza del Juicio", weaponEn: "Judgment Mace",
-        loreEs: "“Porta el hierro consagrado donde la duda se quiebra y el silencio dicta sentencia.”",
-        passiveEs: "Pasiva: Armadura litúrgica con defensa sólida y golpes pesados constantes.",
-        passiveEn: "Passive: Liturgical plate with sturdy defense and steady heavy blows.",
-        skillEs: "Sentencia Áurea", skillEn: "Golden Verdict",
-        basePwr: 15, baseHp: 150,
-        accent: "#eab308", robe: "#334155", trim: "#fde047", skin: "#e2b495", skinDark: "#ad795a"
-      },
-      gravekeeper: {
-        es: "Sepulturero", en: "Gravekeeper",
-        weaponEs: "Guadaña de Tumba", weaponEn: "Tomb Scythe",
-        loreEs: "“Conoce el peso de cada lápida y cosecha diamantes de sangre donde otros caen.”",
-        passiveEs: "Pasiva: Alta vitalidad (+35 HP) y +15% de Diamantes en Jefes y Raids.",
-        passiveEn: "Passive: High vitality (+35 HP) and +15% Blood Diamonds on Bosses & Raids.",
-        skillEs: "Siega del Osario", skillEn: "Ossuary Reap",
-        basePwr: 14, baseHp: 185,
-        accent: "#10b981", robe: "#065f46", trim: "#6ee7b7", skin: "#d8ad90", skinDark: "#9c7055"
-      },
-      weaver: {
-        es: "Tejedor de Ceniza", en: "Ash Weaver",
-        weaponEs: "Báculo de Brasa", weaponEn: "Ember Staff",
-        loreEs: "“Hila pavesas y brasas antiguas para fulminar lo que osa alzarse en la oscuridad.”",
-        passiveEs: "Pasiva: Alta probabilidad de golpe crítico y daño arcano de alto impacto.",
-        passiveEn: "Passive: High critical strike chance and high-impact arcane damage.",
-        skillEs: "Brasa del Cáliz", skillEn: "Chalice Ember",
-        basePwr: 18, baseHp: 120,
-        accent: "#c084fc", robe: "#581c87", trim: "#e9d5ff", skin: "#e7b99a", skinDark: "#b47b5c"
-      },
-      nightstalker: {
-        es: "Acechador Nocturno", en: "Nightstalker",
-        weaponEs: "Espada y Daga de Sombra", weaponEn: "Shadow Blade & Dagger",
-        loreEs: "“Camina entre el humo de los incensarios sin dejar huella antes del segundo tajo.”",
-        passiveEs: "Pasiva: Agilidad letal con +20% de probabilidad de asestar doble golpe.",
-        passiveEn: "Passive: Lethal agility with +20% chance to land a double strike.",
-        skillEs: "Sombra Doble", skillEn: "Twin Shadow",
-        basePwr: 17, baseHp: 130,
-        accent: "#38bdf8", robe: "#1e3a8a", trim: "#93c5fd", skin: "#dfb092", skinDark: "#a67558"
+              <option value="
