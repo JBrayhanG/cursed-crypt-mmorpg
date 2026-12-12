@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cursed Crypt — Dark Idle MMORPG</title>
   <style>
     :root {
       --bg: #07060b;
-      --panel: rgba(16, 13, 24, 0.94);
+      --panel: rgba(16, 13, 24, 0.95);
       --panel-2: #1b1728;
       --border: #2e2740;
       --border-gold: rgba(212, 175, 55, 0.45);
@@ -27,7 +27,7 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(ellipse at 50% 0%, rgba(127, 29, 29, 0.16) 0%, transparent 52%),
+        radial-gradient(ellipse at 50% 0%, rgba(127, 29, 29, 0.18) 0%, transparent 52%),
         radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 45%),
         var(--bg);
       color: var(--text);
@@ -178,8 +178,17 @@
       background: #0b0911;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 10px 12px;
       margin-bottom: 12px;
+    }
+
+    #avatarCanvas {
+      width: 84px;
+      height: 96px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      background: radial-gradient(circle at 50% 35%, rgba(212, 175, 55, 0.12), #07060b 75%);
+      flex-shrink: 0;
     }
 
     .passive-box {
@@ -331,7 +340,7 @@
           <h2 id="hCreate">Creación y Personalización</h2>
 
           <div class="avatar-preview">
-            <canvas id="avatarCanvas" width="76" height="88"></canvas>
+            <canvas id="avatarCanvas" width="84" height="96"></canvas>
             <div style="font-size:0.82rem;color:var(--muted);">
               <div><strong id="prevTitle" style="color:var(--text);">Kaelen</strong></div>
               <div id="prevMeta">Flagelante · Estándar</div>
@@ -467,9 +476,825 @@
   </div>
 
   <script>
-    const SAVE_KEY = "cursed_crypt_mmorpg_v4";
+    const SAVE_KEY = "cursed_crypt_mmorpg_v5";
 
     const CLASSES = {
       flagellant: {
         es: "Flagelante", en: "Flagellant",
-        weaponEs: "Látigo Sacrif
+        weaponEs: "Látigo Sacrificial", weaponEn: "Sacrificial Whip",
+        passiveEs: "Pasiva: Cada golpe inflige sangrado extra (+18% poder) y acelera la cadencia.",
+        passiveEn: "Passive: Every strike adds bleed damage (+18% power) and speeds cadence.",
+        skillEs: "Azote Carmesí", skillEn: "Crimson Lash",
+        basePwr: 16, baseHp: 135, accent: "#ef4444"
+      },
+      inquisitor: {
+        es: "Inquisidor", en: "Inquisitor",
+        weaponEs: "Maza Sacra", weaponEn: "Sacred Mace",
+        passiveEs: "Pasiva: Equilibrio marcial con +15% de defensa y daño sagrado estable.",
+        passiveEn: "Passive: Martial balance with +15% defense and steady sacred damage.",
+        skillEs: "Sentencia Áurea", skillEn: "Golden Verdict",
+        basePwr: 15, baseHp: 150, accent: "#d4af37"
+      },
+      gravekeeper: {
+        es: "Sepulturero", en: "Gravekeeper",
+        weaponEs: "Guadaña de Hueso", weaponEn: "Bone Scythe",
+        passiveEs: "Pasiva: Vitalidad elevada (+35 HP base) y cosecha +15% de Diamantes en raids.",
+        passiveEn: "Passive: High vitality (+35 base HP) and +15% Blood Diamonds in raids.",
+        skillEs: "Cosecha de Tumba", skillEn: "Tomb Reap",
+        basePwr: 14, baseHp: 185, accent: "#34d399"
+      },
+      weaver: {
+        es: "Tejedor de Ceniza", en: "Ash Weaver",
+        weaponEs: "Báculo de Ceniza", weaponEn: "Ash Staff",
+        passiveEs: "Pasiva: Alto impacto crítico y daño arcano a distancia.",
+        passiveEn: "Passive: High critical strike chance and ranged ash damage.",
+        skillEs: "Tormenta de Ceniza", skillEn: "Ash Tempest",
+        basePwr: 18, baseHp: 120, accent: "#c084fc"
+      },
+      nightstalker: {
+        es: "Acechador Nocturno", en: "Nightstalker",
+        weaponEs: "Dagas Sombrías", weaponEn: "Shadow Daggers",
+        passiveEs: "Pasiva: Agilidad letal con +20% de probabilidad de doble golpe.",
+        passiveEn: "Passive: Lethal agility with +20% double-strike chance.",
+        skillEs: "Emboscada Umbría", skillEn: "Umbral Ambush",
+        basePwr: 17, baseHp: 130, accent: "#38bdf8"
+      }
+    };
+
+    const ZONES = [
+      { min: 1, max: 40, es: "Atrio de los Cirios", en: "Candle Atrium", mobEs: "Centinela", mobEn: "Sentinel", bgTop: "#140e1c", bgBot: "#09070e", torch: "#f59e0b" },
+      { min: 41, max: 80, es: "Osario del Silencio", en: "Ossuary of Silence", mobEs: "Acólito Óseo", mobEn: "Bone Acolyte", bgTop: "#0e171a", bgBot: "#070b0d", torch: "#34d399" },
+      { min: 81, max: 140, es: "Catacumbas de Sangre", en: "Blood Catacombs", mobEs: "Verdugo Carmesí", mobEn: "Crimson Headsman", bgTop: "#1f0b12", bgBot: "#0a0508", torch: "#ef4444" },
+      { min: 141, max: 200, es: "Abismo del Penitente", en: "Penitent Abyss", mobEs: "Arconte Caído", mobEn: "Fallen Archon", bgTop: "#170d24", bgBot: "#07050c", torch: "#c084fc" }
+    ];
+
+    const DIFFS = {
+      normal: { mult: 1.0, dropBonus: 1.0, es: "Normal", en: "Normal" },
+      nightmare: { mult: 1.6, dropBonus: 1.45, es: "Pesadilla", en: "Nightmare" },
+      abyssal: { mult: 2.4, dropBonus: 2.0, es: "Abisal", en: "Abyssal" }
+    };
+
+    const RARITIES = [
+      { id: "comun", labelEs: "Común", labelEn: "Common", mult: 1.0, cls: "r-comun", price: 12 },
+      { id: "raro", labelEs: "Raro", labelEn: "Rare", mult: 1.45, cls: "r-raro", price: 28 },
+      { id: "epico", labelEs: "Épico", labelEn: "Epic", mult: 2.0, cls: "r-epico", price: 55 },
+      { id: "excelente", labelEs: "Excelente", labelEn: "Excellent", mult: 2.8, cls: "r-excelente", price: 110 }
+    ];
+
+    const SIZE_SCALE = { slender: 0.88, standard: 1.0, massive: 1.14 };
+
+    function defaultState() {
+      return {
+        lang: "es",
+        auto: true,
+        name: "Kaelen",
+        charClass: "flagellant",
+        hairColor: "#e2e8f0",
+        bodySize: "standard",
+        trait: "scar",
+        level: 1,
+        bonusPwr: 0,
+        bonusHp: 0,
+        diamonds: 44,
+        pvp: 1000,
+        diff: "normal",
+        skillCd: 0,
+        equipped: { id: "starter_1", name: "Reliquia Inicial", slot: "weapon", rarity: "comun", power: 6 },
+        bag: [
+          { id: "item_1", name: "Látigo de Ceniza", slot: "weapon", rarity: "raro", power: 14 },
+          { id: "item_2", name: "Manto de Penitente", slot: "armor", rarity: "epico", power: 19 }
+        ],
+        market: [
+          { id: "m_1", seller: "Vael_99", name: "Cáliz de Sangre", rarity: "raro", power: 16, price: 24 },
+          { id: "m_2", seller: "Morwenna", name: "Guadaña del Ocaso", rarity: "epico", power: 28, price: 52 },
+          { id: "m_3", seller: "DorianX", name: "Sello del Abismo", rarity: "excelente", power: 42, price: 95 }
+        ],
+        mob: { name: "Centinela Nv.1", hp: 70, maxHp: 70, isRaid: false },
+        allyHp: 135,
+        logs: ["Bienvenido a Cursed Crypt. La cripta despierta y el farmeo está activo."]
+      };
+    }
+
+    let state = loadState();
+    let animState = {
+      t: 0,
+      allyRecoil: 0,
+      mobRecoil: 0,
+      slash: null,
+      particles: [],
+      floats: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    }
+
+    function getZoneByLevel(lvl) {
+      const clamped = Math.max(1, Math.min(200, Number(lvl) || 1));
+      return ZONES.find(z => clamped >= z.min && clamped <= z.max) || ZONES[0];
+    }
+
+    function getTotalPower() {
+      const c = CLASSES[state.charClass] || CLASSES.flagellant;
+      const eqPwr = state.equipped ? state.equipped.power : 0;
+      return Math.round(c.basePwr + state.bonusPwr + eqPwr + state.level * 1.4);
+    }
+
+    function getMaxHp() {
+      const c = CLASSES[state.charClass] || CLASSES.flagellant;
+      const eqHp = state.equipped ? Math.round(state.equipped.power * 1.5) : 0;
+      return Math.round(c.baseHp + state.bonusHp + eqHp + state.level * 5);
+    }
+
+    function addLog(msg) {
+      state.logs.unshift(msg);
+      if (state.logs.length > 40) state.logs.pop();
+      renderLog();
+      saveState();
+    }
+
+    function spawnMob(lvl = state.level, isRaid = false) {
+      const z = getZoneByLevel(lvl);
+      const d = DIFFS[state.diff] || DIFFS.normal;
+      const baseHp = (55 + lvl * 18) * d.mult * (isRaid ? 3.2 : 1);
+      state.mob = {
+        name: isRaid ? `RAID · ${z.mobEs} Nv.${lvl}` : `${z.mobEs} Nv.${lvl}`,
+        hp: Math.round(baseHp),
+        maxHp: Math.round(baseHp),
+        isRaid
+      };
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      saveState();
+      renderAll();
+    }
+
+    function toggleAuto() {
+      state.auto = !state.auto;
+      saveState();
+      renderTop();
+    }
+
+    function addDiamonds() {
+      state.diamonds += 50;
+      addLog("Obtuviste +50 Diamantes de Sangre en el relicario.");
+      renderAll();
+      saveState();
+    }
+
+    function resetSave() {
+      state = defaultState();
+      spawnMob(1, false);
+      saveState();
+      renderAll();
+    }
+
+    function applyClassPreset() {
+      const val = document.getElementById("charClass").value;
+      state.charClass = val;
+      updateCustom();
+    }
+
+    function updateCustom() {
+      const name = document.getElementById("charName").value.trim() || "Kaelen";
+      const clsKey = document.getElementById("charClass").value;
+      const hair = document.getElementById("hairColor").value;
+      const size = document.getElementById("bodySize").value;
+      const trait = document.getElementById("charTrait").value;
+
+      state.name = name;
+      state.charClass = clsKey;
+      state.hairColor = hair;
+      state.bodySize = size;
+      state.trait = trait;
+
+      const c = CLASSES[clsKey];
+      const sizeLabel = document.getElementById("bodySize").selectedOptions[0].text;
+      const traitLabel = document.getElementById("charTrait").selectedOptions[0].text;
+
+      document.getElementById("prevTitle").textContent = name;
+      document.getElementById("prevMeta").textContent = `${c.es} · ${sizeLabel}`;
+      document.getElementById("prevTrait").textContent = `${state.lang === "en" ? "Trait" : "Rasgo"}: ${traitLabel}`;
+      document.getElementById("classPassiveBox").innerHTML =
+        `<strong>${c.weaponEs}:</strong> ${c.passiveEs}`;
+
+      drawAvatar();
+      renderHud();
+    }
+
+    function confirmCharacter() {
+      updateCustom();
+      state.allyHp = getMaxHp();
+      addLog(`Personaje actualizado: ${state.name} (${CLASSES[state.charClass].es}).`);
+      saveState();
+      renderAll();
+    }
+
+    function upgradeStat(type) {
+      const cost = 10;
+      if (state.diamonds < cost) {
+        addLog("No tienes suficientes Diamantes de Sangre (necesitas 10 ◆).");
+        return;
+      }
+      state.diamonds -= cost;
+      if (type === "pwr") {
+        state.bonusPwr += 6;
+        addLog("Forjaste el Altar: +6 Poder Total.");
+      } else {
+        state.bonusHp += 25;
+        state.allyHp = Math.min(getMaxHp(), state.allyHp + 25);
+        addLog("Consagraste el Altar: +25 Vitalidad.");
+      }
+      saveState();
+      renderAll();
+    }
+
+    function changeZone(startLvl) {
+      state.level = Math.max(1, Math.min(200, Number(startLvl) || 1));
+      spawnMob(state.level, false);
+      addLog(`Viajaste a ${getZoneByLevel(state.level).es} (Nv. ${state.level}).`);
+      saveState();
+      renderAll();
+    }
+
+    function changeDiff(diffKey) {
+      if (!DIFFS[diffKey]) return;
+      state.diff = diffKey;
+      spawnMob(state.level, state.mob.isRaid);
+      addLog(`Dificultad ajustada a ${DIFFS[diffKey].es}.`);
+      saveState();
+      renderAll();
+    }
+
+    function stepZoneLevel() {
+      state.level = state.level >= 200 ? 1 : state.level + 1;
+      document.getElementById("zoneSelect").value = String(getZoneByLevel(state.level).min);
+      spawnMob(state.level, false);
+      saveState();
+      renderAll();
+    }
+
+    function spawnFloat(x, y, text, color = "#f5f2eb") {
+      animState.floats.push({ x, y, text, color, life: 1.0 });
+    }
+
+    function spawnBurst(x, y, color, count = 10) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const spd = 45 + Math.random() * 110;
+        animState.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 30,
+          r: 2 + Math.random() * 2.5,
+          color,
+          life: 0.55 + Math.random() * 0.3
+        });
+      }
+    }
+
+    function combatTick(isSkill = false) {
+      const pwr = getTotalPower();
+      const cls = CLASSES[state.charClass];
+      const crit = Math.random() < (state.charClass === "weaver" ? 0.28 : 0.14);
+      let dmg = Math.round(pwr * (isSkill ? 2.15 : 1.0) * (crit ? 1.55 : 1.0) * (0.9 + Math.random() * 0.2));
+
+      if (state.charClass === "flagellant") {
+        dmg += Math.round(pwr * 0.18);
+      }
+      if (state.charClass === "nightstalker" && Math.random() < 0.2) {
+        dmg += Math.round(pwr * 0.65);
+      }
+
+      state.mob.hp = Math.max(0, state.mob.hp - dmg);
+      animState.allyRecoil = 14;
+      animState.mobRecoil = 16;
+      animState.slash = { x: 650, y: 195, color: isSkill ? "#38bdf8" : cls.accent, life: 0.22 };
+      spawnBurst(650, 195, isSkill ? "#38bdf8" : cls.accent, isSkill ? 18 : 10);
+      spawnFloat(650 + (Math.random() * 26 - 13), 150, `-${dmg}${crit ? "!" : ""}`, crit ? "#facc15" : "#fca5a5");
+
+      if (state.mob.hp <= 0) {
+        const d = DIFFS[state.diff] || DIFFS.normal;
+        const raidBonus = state.mob.isRaid ? (state.charClass === "gravekeeper" ? 18 : 12) : 2;
+        const gainedDiamonds = Math.max(1, Math.round(raidBonus * d.dropBonus * (0.8 + Math.random() * 0.5)));
+        state.diamonds += gainedDiamonds;
+
+        if (Math.random() < 0.42 || state.mob.isRaid) {
+          const rar = RARITIES[Math.min(RARITIES.length - 1, Math.floor(Math.random() * (state.level > 80 ? 4 : 3)))];
+          const itemPwr = Math.round((8 + state.level * 1.1) * rar.mult);
+          const item = {
+            id: "loot_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+            name: `${cls.weaponEs.split(" ")[0]} de ${getZoneByLevel(state.level).es.split(" ")[0]}`,
+            slot: Math.random() < 0.5 ? "weapon" : "armor",
+            rarity: rar.id,
+            power: itemPwr
+          };
+          state.bag.unshift(item);
+          if (state.bag.length > 24) state.bag.pop();
+          addLog(`Derrotaste a ${state.mob.name}: +${gainedDiamonds} ◆ y botín [${rar.labelEs}] ${item.name} (+${itemPwr}).`);
+        } else {
+          addLog(`Derrotaste a ${state.mob.name}: +${gainedDiamonds} ◆.`);
+        }
+
+        if (state.level < 200 && Math.random() < 0.35) {
+          state.level += 1;
+        }
+        spawnMob(state.level, false);
+      } else {
+        const mobAtk = Math.max(4, Math.round((7 + state.level * 1.05) * (DIFFS[state.diff]?.mult || 1) * (state.mob.isRaid ? 1.5 : 1) * 0.55));
+        state.allyHp = Math.max(20, state.allyHp - mobAtk);
+        if (state.allyHp <= 25) {
+          state.allyHp = getMaxHp();
+          addLog("El cáliz restauró tu vitalidad en las sombras.");
+        }
+      }
+
+      if (state.skillCd > 0) state.skillCd = Math.max(0, state.skillCd - 1);
+      saveState();
+      renderAll();
+    }
+
+    function useClassSkill() {
+      if (state.skillCd > 0) {
+        addLog(`Habilidad en enfriamiento (${state.skillCd} turnos).`);
+        return;
+      }
+      const cls = CLASSES[state.charClass];
+      state.skillCd = 3;
+      addLog(`${state.name} desata ${cls.skillEs}!`);
+      combatTick(true);
+    }
+
+    function summonRaid() {
+      spawnMob(state.level, true);
+      addLog(`¡Has invocado un RAID en Nv. ${state.level}!`);
+      saveState();
+      renderAll();
+    }
+
+    function duelPvp() {
+      const pwr = getTotalPower();
+      const rivalPwr = Math.round(pwr * (0.75 + Math.random() * 0.55));
+      if (pwr >= rivalPwr) {
+        state.pvp += 18;
+        state.diamonds += 6;
+        addLog(`Victoria en Duelo PvP (+18 Rating, +6 ◆).`);
+      } else {
+        state.pvp = Math.max(500, state.pvp - 12);
+        addLog(`Derrota en Duelo PvP (-12 Rating).`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function equipItem(id) {
+      const idx = state.bag.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const chosen = state.bag[idx];
+      state.bag.splice(idx, 1);
+      if (state.equipped) {
+        state.bag.unshift(state.equipped);
+      }
+      state.equipped = chosen;
+      state.allyHp = getMaxHp();
+      addLog(`Equipaste ${chosen.name} (+${chosen.power} Poder).`);
+      saveState();
+      renderAll();
+    }
+
+    function buyMarketItem(id) {
+      const idx = state.market.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const listing = state.market[idx];
+      if (state.diamonds < listing.price) {
+        addLog(`Diamantes insuficientes para comprar ${listing.name}.`);
+        return;
+      }
+      state.diamonds -= listing.price;
+      state.market.splice(idx, 1);
+      state.bag.unshift({
+        id: "m_buy_" + Date.now(),
+        name: listing.name,
+        slot: "weapon",
+        rarity: listing.rarity,
+        power: listing.power
+      });
+      state.market.push({
+        id: "m_" + Date.now(),
+        seller: "Kael_Shadow",
+        name: "Hoja de Ceniza",
+        rarity: "raro",
+        power: Math.round(12 + state.level * 0.9),
+        price: 26
+      });
+      addLog(`Compraste ${listing.name} a ${listing.seller} por ${listing.price} ◆ (comisión 2P aplicada).`);
+      saveState();
+      renderAll();
+    }
+
+    function renderTop() {
+      document.getElementById("langSelect").value = state.lang;
+      document.getElementById("btnAuto").textContent = `Auto-Farmeo: ${state.auto ? "ON" : "OFF"}`;
+    }
+
+    function renderHud() {
+      const c = CLASSES[state.charClass] || CLASSES.flagellant;
+      const z = getZoneByLevel(state.level);
+      document.getElementById("hudName").textContent = state.name;
+      document.getElementById("hudClass").textContent = c.es;
+      document.getElementById("hudZone").textContent = `Nv. ${state.level} · ${z.es.split(" ")[0]}`;
+      document.getElementById("hudPower").textContent = String(getTotalPower());
+      document.getElementById("hudDiamonds").textContent = String(state.diamonds);
+      document.getElementById("hudPvp").textContent = String(state.pvp);
+
+      const maxHp = getMaxHp();
+      state.allyHp = Math.min(state.allyHp || maxHp, maxHp);
+      document.getElementById("allyName").textContent = state.name;
+      document.getElementById("allyStats").textContent = `HP ${state.allyHp}/${maxHp} · PWR ${getTotalPower()}`;
+      document.getElementById("allyHpBar").style.width = `${Math.max(0, Math.min(100, (state.allyHp / maxHp) * 100))}%`;
+
+      document.getElementById("mobName").textContent = state.mob.name;
+      document.getElementById("mobStats").textContent = `HP ${state.mob.hp}/${state.mob.maxHp}`;
+      document.getElementById("mobHpBar").style.width = `${Math.max(0, Math.min(100, (state.mob.hp / Math.max(1, state.mob.maxHp)) * 100))}%`;
+
+      const skillBtn = document.getElementById("btnSkill");
+      skillBtn.textContent = state.skillCd > 0 ? `${c.skillEs} (${state.skillCd})` : c.skillEs;
+    }
+
+    function renderLists() {
+      const eq = state.equipped;
+      const rarEq = RARITIES.find(r => r.id === eq?.rarity) || RARITIES[0];
+      document.getElementById("equippedSummary").innerHTML = eq
+        ? `Equipado: <strong class="${rarEq.cls}">${eq.name}</strong> (+${eq.power} Poder)`
+        : "Sin equipo";
+
+      const bagEl = document.getElementById("bagList");
+      bagEl.innerHTML = state.bag.length
+        ? state.bag.map(item => {
+            const r = RARITIES.find(x => x.id === item.rarity) || RARITIES[0];
+            return `
+              <div class="row-item">
+                <div>
+                  <span class="${r.cls}"><strong>${item.name}</strong></span>
+                  <div style="color:var(--muted);font-size:0.76rem;">${r.labelEs} · +${item.power} Poder</div>
+                </div>
+                <button onclick="equipItem('${item.id}')">Equipar</button>
+              </div>
+            `;
+          }).join("")
+        : `<div class="row-item"><span>Mochila vacía</span></div>`;
+
+      const mktEl = document.getElementById("marketList");
+      mktEl.innerHTML = state.market.map(m => {
+        const r = RARITIES.find(x => x.id === m.rarity) || RARITIES[0];
+        return `
+          <div class="row-item">
+            <div>
+              <span class="${r.cls}"><strong>${m.name}</strong></span>
+              <div style="color:var(--muted);font-size:0.76rem;">Vendedor: ${m.seller} · +${m.power} Poder</div>
+            </div>
+            <button onclick="buyMarketItem('${m.id}')">${m.price} ◆</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLog() {
+      document.getElementById("logBox").innerHTML = state.logs.map(line => `<p>• ${line}</p>`).join("");
+    }
+
+    function renderAll() {
+      document.getElementById("charName").value = state.name;
+      document.getElementById("charClass").value = state.charClass;
+      document.getElementById("hairColor").value = state.hairColor;
+      document.getElementById("bodySize").value = state.bodySize;
+      document.getElementById("charTrait").value = state.trait;
+      document.getElementById("diffSelect").value = state.diff;
+      document.getElementById("zoneSelect").value = String(getZoneByLevel(state.level).min);
+      renderTop();
+      updateCustom();
+      renderHud();
+      renderLists();
+      renderLog();
+    }
+
+    /* ==================== MOTOR GRÁFICO 2D ==================== */
+
+    function drawGothicFigure(ctx, x, y, opts) {
+      const {
+        scale = 1,
+        hairColor = "#e2e8f0",
+        accent = "#d4af37",
+        clsKey = "flagellant",
+        trait = "scar",
+        bob = 0,
+        recoil = 0,
+        flip = false
+      } = opts;
+
+      ctx.save();
+      ctx.translate(x - recoil * (flip ? -1 : 1), y + bob);
+      ctx.scale(scale * (flip ? -1 : 1), scale);
+
+      // Sombra en el suelo
+      ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(0, 44, 24, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Piernas / túnica inferior
+      ctx.fillStyle = "#171321";
+      ctx.fillRect(-10, 14, 7, 28);
+      ctx.fillRect(3, 14, 7, 28);
+
+      // Torso / armadura gótica
+      ctx.fillStyle = "#241d33";
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(-15, -14);
+      ctx.lineTo(15, -14);
+      ctx.lineTo(12, 18);
+      ctx.lineTo(-12, 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Hombreras
+      ctx.fillStyle = "#2f2642";
+      ctx.beginPath();
+      ctx.arc(-15, -10, 7, 0, Math.PI * 2);
+      ctx.arc(15, -10, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cabeza
+      ctx.fillStyle = "#d8c7b8";
+      ctx.beginPath();
+      ctx.arc(0, -27, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cabello
+      ctx.fillStyle = hairColor;
+      ctx.beginPath();
+      ctx.arc(0, -30, 11, Math.PI * 0.95, Math.PI * 2.05);
+      ctx.lineTo(11, -22);
+      ctx.lineTo(7, -23);
+      ctx.lineTo(6, -29);
+      ctx.lineTo(-10, -24);
+      ctx.closePath();
+      ctx.fill();
+
+      // Rasgo distintivo
+      if (trait === "scar") {
+        ctx.strokeStyle = "#991b1b";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(2, -31);
+        ctx.lineTo(6, -23);
+        ctx.stroke();
+      } else if (trait === "ash_eyes") {
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(2, -28, 3, 2);
+      } else if (trait === "blood_mark") {
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.arc(4, -27, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Armas distintivas por clase (2D)
+      ctx.strokeStyle = accent;
+      ctx.fillStyle = accent;
+      ctx.lineWidth = 2.2;
+      if (clsKey === "flagellant") {
+        ctx.beginPath();
+        ctx.moveTo(14, -4);
+        ctx.quadraticCurveTo(32, -16, 42, 8);
+        ctx.stroke();
+      } else if (clsKey === "inquisitor") {
+        ctx.beginPath();
+        ctx.moveTo(14, 6);
+        ctx.lineTo(28, -22);
+        ctx.stroke();
+        ctx.fillRect(24, -26, 9, 8);
+      } else if (clsKey === "gravekeeper") {
+        ctx.beginPath();
+        ctx.moveTo(12, 16);
+        ctx.lineTo(26, -34);
+        ctx.quadraticCurveTo(38, -36, 42, -20);
+        ctx.stroke();
+      } else if (clsKey === "weaver") {
+        ctx.beginPath();
+        ctx.moveTo(15, 16);
+        ctx.lineTo(22, -32);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(22, -36, 5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(14, -2);
+        ctx.lineTo(31, -10);
+        ctx.moveTo(13, 6);
+        ctx.lineTo(29, 2);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawAvatar() {
+      const canvas = document.getElementById("avatarCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const c = CLASSES[state.charClass] || CLASSES.flagellant;
+      const scale = SIZE_SCALE[state.bodySize] || 1.0;
+
+      drawGothicFigure(ctx, 42, 54, {
+        scale: scale * 0.92,
+        hairColor: state.hairColor,
+        accent: c.accent,
+        clsKey: state.charClass,
+        trait: state.trait,
+        bob: Math.sin(animState.t * 2.5) * 1.5
+      });
+    }
+
+    function drawStage() {
+      const canvas = document.getElementById("stageCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const z = getZoneByLevel(state.level);
+      const c = CLASSES[state.charClass] || CLASSES.flagellant;
+
+      // Fondo degradado de zona
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, z.bgTop);
+      grad.addColorStop(1, z.bgBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Arcos góticos de fondo
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+      ctx.lineWidth = 3;
+      for (let x = 130; x < w; x += 220) {
+        ctx.beginPath();
+        ctx.arc(x, 150, 78, Math.PI, 0);
+        ctx.lineTo(x + 78, h - 68);
+        ctx.moveTo(x - 78, 150);
+        ctx.lineTo(x - 78, h - 68);
+        ctx.stroke();
+      }
+
+      // Antorchas / cirios parpadeantes
+      const flicker = 0.85 + Math.sin(animState.t * 11) * 0.15;
+      for (const tx of [190, 460, 730]) {
+        const glow = ctx.createRadialGradient(tx, 120, 2, tx, 120, 58 * flicker);
+        glow.addColorStop(0, z.torch + "88");
+        glow.addColorStop(1, "transparent");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(tx, 120, 58 * flicker, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = z.torch;
+        ctx.beginPath();
+        ctx.arc(tx, 120, 4 * flicker, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Suelo de cripta
+      ctx.fillStyle = "#120f1a";
+      ctx.fillRect(0, h - 68, w, 68);
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.25)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, h - 68);
+      ctx.lineTo(w, h - 68);
+      ctx.stroke();
+
+      // Etiqueta de zona en esquina superior
+      ctx.fillStyle = "rgba(245, 242, 235, 0.72)";
+      ctx.font = "600 13px sans-serif";
+      ctx.fillText(`${z.es.toUpperCase()} · NV. ${state.level}`, 18, 26);
+
+      // Personaje aliado
+      drawGothicFigure(ctx, 250, h - 108, {
+        scale: (SIZE_SCALE[state.bodySize] || 1.0) * 1.15,
+        hairColor: state.hairColor,
+        accent: c.accent,
+        clsKey: state.charClass,
+        trait: state.trait,
+        bob: Math.sin(animState.t * 3) * 2,
+        recoil: animState.allyRecoil
+      });
+
+      // Enemigo / Raid
+      drawGothicFigure(ctx, 660, h - 110, {
+        scale: state.mob.isRaid ? 1.48 : 1.12,
+        hairColor: "#475569",
+        accent: state.mob.isRaid ? "#f43f5e" : "#94a3b8",
+        clsKey: state.mob.isRaid ? "gravekeeper" : "inquisitor",
+        trait: "ash_eyes",
+        bob: Math.cos(animState.t * 2.6) * 2.2,
+        recoil: -animState.mobRecoil,
+        flip: true
+      });
+
+      // Destello de corte
+      if (animState.slash && animState.slash.life > 0) {
+        ctx.save();
+        ctx.strokeStyle = animState.slash.color;
+        ctx.lineWidth = 3.5;
+        ctx.globalAlpha = Math.min(1, animState.slash.life * 4);
+        ctx.beginPath();
+        ctx.arc(animState.slash.x, animState.slash.y, 44, -0.9, 0.9);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Partículas
+      for (const p of animState.particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Números flotantes
+      for (const f of animState.floats) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, f.life * 1.4);
+        ctx.fillStyle = f.color;
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText(f.text, f.x, f.y);
+        ctx.restore();
+      }
+    }
+
+    let lastFrame = performance.now();
+    let autoTimer = 0;
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+      animState.t += dt;
+
+      animState.allyRecoil = Math.max(0, animState.allyRecoil - dt * 65);
+      animState.mobRecoil = Math.max(0, animState.mobRecoil - dt * 65);
+      if (animState.slash) {
+        animState.slash.life -= dt;
+        if (animState.slash.life <= 0) animState.slash = null;
+      }
+
+      animState.particles = animState.particles.filter(p => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 180 * dt;
+        p.life -= dt;
+        return p.life > 0;
+      });
+
+      animState.floats = animState.floats.filter(f => {
+        f.y -= 34 * dt;
+        f.life -= dt;
+        return f.life > 0;
+      });
+
+      if (state.auto) {
+        autoTimer += dt;
+        if (autoTimer >= 1.6) {
+          autoTimer = 0;
+          combatTick(false);
+        }
+      }
+
+      drawAvatar();
+      drawStage();
+      requestAnimationFrame(loop);
+    }
+
+    spawnMob(state.level, state.mob?.isRaid || false);
+    renderAll();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
