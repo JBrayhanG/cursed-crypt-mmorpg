@@ -478,4 +478,761 @@
             <select id="charTrait" onchange="updateCustom()">
               <option value="scar">Cicatriz Penitente</option>
               <option value="ash_eyes">Ojos de Ceniza</option>
-              <option value="
+              <option value="blood_mark">Marca de Sangre</option>
+              <option value="none">Sin Marca</option>
+            </select>
+          </div>
+
+          <button class="primary" style="width:100%;" onclick="confirmCharacter()">Consagrar Portador</button>
+        </div>
+
+        <div class="card">
+          <h2>Altar de Sangre y Reliquias</h2>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button onclick="upgradeStat('pwr')">Forjar Filo (+6 Poder) · 10 ◆</button>
+            <button onclick="upgradeStat('hp')">Consagrar Vitalidad (+25 HP) · 10 ◆</button>
+            <button onclick="unlockRelic()">Despertar Reliquia Metroidvania · 15 ◆</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Cámara de Caza, Sellos y Jefes</h2>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <select id="zoneSelect" onchange="changeZone(this.value)">
+              <option value="1">I · Atrio de los Cirios (Nv. 1–40)</option>
+              <option value="41">II · Osario del Silencio (Nv. 41–80)</option>
+              <option value="81">III · Catacumbas de Sangre (Nv. 81–140)</option>
+              <option value="141">IV · Abismo del Penitente (Nv. 141–200)</option>
+            </select>
+
+            <select id="diffSelect" onchange="changeDiff(this.value)">
+              <option value="normal">Dificultad: Normal (1.0x)</option>
+              <option value="nightmare">Dificultad: Pesadilla (1.6x)</option>
+              <option value="abyssal">Dificultad: Abisal (2.4x)</option>
+            </select>
+
+            <button onclick="stepZoneLevel()">Subir Nv. (+1)</button>
+            <button class="danger" onclick="summonBoss()">Invocar Jefe de Región</button>
+          </div>
+
+          <div class="relic-strip" id="relicStrip"></div>
+
+          <div class="stage-wrap">
+            <canvas id="stageCanvas" width="640" height="272"></canvas>
+            <div class="stage-hud">
+              <div class="hp-row">
+                <div>
+                  <strong id="allyName">Kaelen</strong> <span id="allyStats" style="color:var(--muted);font-size:0.8rem;"></span>
+                  <div class="bar"><div class="bar-fill ally" id="allyHpBar"></div></div>
+                </div>
+                <div>
+                  <strong id="mobName">Bárbaro de Cirios Nv.1</strong> <span id="mobStats" style="color:var(--muted);font-size:0.8rem;"></span>
+                  <div class="bar"><div class="bar-fill" id="mobHpBar"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls-hint">
+            <span>Mover: <strong>A/D</strong> o <strong>←/→</strong> · Saltar / Doble Salto: <strong>W/Espacio</strong> · Bajar repisa: <strong>S/↓</strong> · Dash: <strong>Shift/K</strong> · Golpe: <strong>J</strong></span>
+            <div style="display:flex;gap:6px;">
+              <button onclick="talkToNpc()" style="padding:3px 9px;font-size:0.75rem;">Hablar con NPC</button>
+              <button onclick="triggerDash()" style="padding:3px 9px;font-size:0.75rem;">Dash</button>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="primary" onclick="combatTick()">Asestar Golpe</button>
+            <button class="skill" onclick="useClassSkill()" id="btnSkill">Arte de Orden</button>
+            <button class="danger" onclick="summonRaid()">Invocar Raid</button>
+            <button onclick="duelPvp()">Duelo de Sangre (PvP)</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h2>Armas, Armaduras y Mochila</h2>
+            <div id="equippedSummary" class="ui-sans" style="font-size:0.85rem;margin-bottom:10px;color:var(--muted);"></div>
+            <div class="list" id="bagList"></div>
+          </div>
+
+          <div class="card">
+            <h2>Mercado de Peregrinos (2P · Comisión)</h2>
+            <div class="list" id="marketList"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Crónica de la Cripta</h2>
+          <div class="log" id="logBox"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = "cursed_crypt_metroidvania_v14";
+
+    const CLASSES = {
+      flagellant: {
+        es: "Flagelante", weaponEs: "Hoja y Flagelo Carmesí",
+        loreEs: "“Cada herida abierta en su propio manto aviva la llama carmesí contra los impuros.”",
+        passiveEs: "Pasiva: Sangrado carmesí (+18% poder) y mayor impulso en racha penitente.",
+        skillEs: "Flagelo Carmesí", basePwr: 16, baseHp: 135,
+        accent: "#e11d48", robe: "#7f1d1d", trim: "#fda4af", skin: "#e7b99a", skinDark: "#b47b5c"
+      },
+      inquisitor: {
+        es: "Inquisidor", weaponEs: "Maza del Juicio",
+        loreEs: "“Porta el hierro consagrado donde la duda se quiebra y el silencio dicta sentencia.”",
+        passiveEs: "Pasiva: Armadura litúrgica con defensa sólida y golpes pesados constantes.",
+        skillEs: "Sentencia Áurea", basePwr: 15, baseHp: 150,
+        accent: "#eab308", robe: "#334155", trim: "#fde047", skin: "#e2b495", skinDark: "#ad795a"
+      },
+      gravekeeper: {
+        es: "Sepulturero", weaponEs: "Guadaña de Tumba",
+        loreEs: "“Conoce el peso de cada lápida y cosecha diamantes de sangre donde otros caen.”",
+        passiveEs: "Pasiva: Alta vitalidad (+35 HP) y +15% de Diamantes en Jefes y Raids.",
+        skillEs: "Siega del Osario", basePwr: 14, baseHp: 185,
+        accent: "#10b981", robe: "#065f46", trim: "#6ee7b7", skin: "#d8ad90", skinDark: "#9c7055"
+      },
+      weaver: {
+        es: "Tejedor de Ceniza", weaponEs: "Báculo de Brasa",
+        loreEs: "“Hila pavesas y brasas antiguas para fulminar lo que osa alzarse en la oscuridad.”",
+        passiveEs: "Pasiva: Alta probabilidad de golpe crítico y daño arcano de alto impacto.",
+        skillEs: "Brasa del Cáliz", basePwr: 18, baseHp: 120,
+        accent: "#c084fc", robe: "#581c87", trim: "#e9d5ff", skin: "#e7b99a", skinDark: "#b47b5c"
+      },
+      nightstalker: {
+        es: "Acechador Nocturno", weaponEs: "Espada y Daga de Sombra",
+        loreEs: "“Camina entre el humo de los incensarios sin dejar huella antes del segundo tajo.”",
+        passiveEs: "Pasiva: Agilidad letal con +20% de probabilidad de asestar doble golpe.",
+        skillEs: "Sombra Doble", basePwr: 17, baseHp: 130,
+        accent: "#38bdf8", robe: "#1e3a8a", trim: "#93c5fd", skin: "#dfb092", skinDark: "#a67558"
+      }
+    };
+
+    const ZONES = [
+      {
+        id: "atrio", min: 1, max: 40, sealName: "Sello de Cera",
+        es: "Atrio de los Cirios", mobEs: "Bárbaro de Cirios", bossEs: "Señor de la Cera Ardiente",
+        npcName: "Fray Malakor", npcLine: "Rompe el Sello de Cera y usa las cornisas para ganar altura.",
+        bgTop: "#1a1129", bgBot: "#08060e", stone: "#2d2342", mortar: "#0e0a17",
+        glass: "#b45309", torch: "#f59e0b", enemyType: "barbarian"
+      },
+      {
+        id: "osario", min: 41, max: 80, sealName: "Sello del Eco",
+        es: "Osario del Silencio", mobEs: "Hechicero Óseo", bossEs: "Archimago de Huesos Rotos",
+        npcName: "Sor Vespera", npcLine: "En el osario, el doble salto cruza las grietas del altar.",
+        bgTop: "#0f2226", bgBot: "#060b0d", stone: "#1d383d", mortar: "#0a1316",
+        glass: "#059669", torch: "#34d399", enemyType: "warlock"
+      },
+      {
+        id: "catacumbas", min: 81, max: 140, sealName: "Sello Carmesí",
+        es: "Catacumbas de Sangre", mobEs: "Verdugo Carmesí", bossEs: "Verdugo del Cáliz Rojo",
+        npcName: "Maestro Thalos", npcLine: "El carmesí en los muros es memoria de los valientes.",
+        bgTop: "#2c0d1b", bgBot: "#090307", stone: "#421629", mortar: "#14060c",
+        glass: "#be123c", torch: "#fb7185", enemyType: "knight"
+      },
+      {
+        id: "abismo", min: 141, max: 200, sealName: "Sello del Último Aliento",
+        es: "Abismo del Penitente", mobEs: "Draco de Ceniza", bossEs: "Soberano del Último Sello",
+        npcName: "Oráculo de Ceniza", npcLine: "Quien alcanza el abismo mira el sello de la cripta.",
+        bgTop: "#200f38", bgBot: "#06040c", stone: "#321952", mortar: "#0e0718",
+        glass: "#7e22ce", torch: "#c084fc", enemyType: "drake"
+      }
+    ];
+
+    const DIFFS = {
+      normal: { mult: 1.0, dropBonus: 1.0, es: "Normal" },
+      nightmare: { mult: 1.6, dropBonus: 1.45, es: "Pesadilla" },
+      abyssal: { mult: 2.4, dropBonus: 2.0, es: "Abisal" }
+    };
+
+    const RARITIES = [
+      { id: "comun", labelEs: "Común", mult: 1.0, cls: "r-comun", color: "#cbd5e1" },
+      { id: "raro", labelEs: "Raro", mult: 1.45, cls: "r-raro", color: "#34d399" },
+      { id: "epico", labelEs: "Épico", mult: 2.0, cls: "r-epico", color: "#c084fc" },
+      { id: "excelente", labelEs: "Excelente", mult: 2.8, cls: "r-excelente", color: "#38bdf8" }
+    ];
+
+    const SIZE_SCALE = { slender: 0.92, standard: 1.02, massive: 1.14 };
+    const PLATFORMS = [
+      { x1: 120, x2: 245, y: 146 },
+      { x1: 315, x2: 455, y: 122 }
+    ];
+
+    function defaultState() {
+      return {
+        lang: "es", auto: true, name: "Kaelen", charClass: "flagellant",
+        hairColor: "#e2e8f0", bodySize: "standard", trait: "scar",
+        level: 1, bonusPwr: 0, bonusHp: 0, diamonds: 44, pvp: 1000,
+        diff: "normal", skillCd: 0, combo: 0, comboTimer: 0,
+        relics: { doubleJump: true, shadowDash: true, bloodSeal: false },
+        brokenSeals: [],
+        equippedWeapon: { id: "starter_w", name: "Espada de Ceniza", slot: "weapon", rarity: "comun", power: 6 },
+        equippedArmor: { id: "starter_a", name: "Sayal de Novicio", slot: "armor", rarity: "comun", power: 5 },
+        bag: [
+          { id: "item_1", name: "Mandoble de Ceniza", slot: "weapon", rarity: "raro", power: 14 },
+          { id: "item_2", name: "Coraza de Penitente", slot: "armor", rarity: "epico", power: 19 }
+        ],
+        market: [
+          { id: "m_1", seller: "Vael_99", name: "Cáliz de Sangre", slot: "weapon", rarity: "raro", power: 16, price: 24 },
+          { id: "m_2", seller: "Morwenna", name: "Guadaña del Ocaso", slot: "weapon", rarity: "epico", power: 28, price: 52 },
+          { id: "m_3", seller: "DorianX", name: "Sello del Abismo", slot: "armor", rarity: "excelente", power: 42, price: 95 }
+        ],
+        mob: { name: "Bárbaro de Cirios Nv.1", hp: 73, maxHp: 73, isRaid: false, isBoss: false, phase: "ACECHO" },
+        allyHp: 135,
+        logs: ["Cursed Crypt listo. Salta sobre las repisas o usa Doble Salto y Dash."]
+      };
+    }
+
+    let state = loadState();
+    let keys = {};
+    let animState = {
+      t: 0, px: 215, py: 184, vx: 0, vy: 0, grounded: true, jumpsUsed: 0,
+      dropThroughTimer: 0, facing: 1, dashTimer: 0, dashCd: 0, invuln: 0,
+      afterimages: [], allyRecoil: 0, mobRecoil: 0, slash: null, particles: [], floats: [], npcBubble: null
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          relics: { ...defaultState().relics, ...(parsed.relics || {}) },
+          brokenSeals: Array.isArray(parsed.brokenSeals) ? parsed.brokenSeals : [],
+          bag: Array.isArray(parsed.bag) && parsed.bag.length ? parsed.bag : defaultState().bag,
+          market: Array.isArray(parsed.market) && parsed.market.length ? parsed.market : defaultState().market
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function getZoneByLevel(lvl) {
+      const clamped = Math.max(1, Math.min(200, Number(lvl) || 1));
+      return ZONES.find(z => clamped >= z.min && clamped <= z.max) || ZONES[0];
+    }
+
+    function getComboMultiplier() {
+      const bonusPerStack = state.charClass === "flagellant" ? 0.045 : 0.03;
+      return 1 + Math.min(25, state.combo || 0) * bonusPerStack;
+    }
+
+    function getTotalPower() {
+      const c = CLASSES[state.charClass] || CLASSES.flagellant;
+      const wPwr = state.equippedWeapon ? state.equippedWeapon.power : 0;
+      const aPwr = state.equippedArmor ? Math.round(state.equippedArmor.power * 0.45) : 0;
+      const sealBonus = state.relics?.bloodSeal ? 12 : 0;
+      const brokenBonus = (state.brokenSeals?.length || 0) * 5;
+      return Math.round((c.basePwr + state.bonusPwr + sealBonus + brokenBonus + wPwr + aPwr + state.level * 1.4) * getComboMultiplier());
+    }
+
+    function getMaxHp() {
+      const c = CLASSES[state.charClass] || CLASSES.flagellant;
+      const aHp = state.equippedArmor ? Math.round(state.equippedArmor.power * 1.6) : 0;
+      const wHp = state.equippedWeapon ? Math.round(state.equippedWeapon.power * 0.5) : 0;
+      const sealHp = state.relics?.bloodSeal ? 30 : 0;
+      return Math.round(c.baseHp + state.bonusHp + sealHp + aHp + wHp + state.level * 5);
+    }
+
+    function addLog(msg) {
+      state.logs.unshift(msg);
+      if (state.logs.length > 40) state.logs.pop();
+      renderLog();
+      saveState();
+    }
+
+    function getBossPhase(hp, maxHp, isBoss, isRaid) {
+      if (!isBoss && !isRaid) return "ACECHO";
+      return hp / Math.max(1, maxHp) > 0.5 ? "FASE I · EMBESTIDA" : "FASE II · FURIA DE CRIPTA";
+    }
+
+    function spawnMob(lvl = state.level, mode = "normal") {
+      const z = getZoneByLevel(lvl);
+      const d = DIFFS[state.diff] || DIFFS.normal;
+      const isBoss = mode === "boss";
+      const isRaid = mode === "raid";
+      const mult = isBoss ? 4.4 : isRaid ? 3.2 : 1.0;
+      const baseHp = Math.round((55 + lvl * 18) * d.mult * mult);
+      let label = `${z.mobEs} Nv.${lvl}`;
+      if (isBoss) label = `JEFE · ${z.bossEs} Nv.${lvl}`;
+      else if (isRaid) label = `RAID · ${z.mobEs} Nv.${lvl}`;
+      state.mob = { name: label, hp: baseHp, maxHp: baseHp, isRaid, isBoss, phase: getBossPhase(baseHp, baseHp, isBoss, isRaid) };
+    }
+
+    function setLang(lang) { state.lang = lang; saveState(); renderAll(); }
+    function toggleAuto() { state.auto = !state.auto; saveState(); renderTop(); }
+    function addDiamonds() { state.diamonds += 50; addLog("Obtuviste +50 Diamantes de Sangre."); renderAll(); saveState(); }
+    function resetSave() { state = defaultState(); spawnMob(1, "normal"); saveState(); renderAll(); }
+    function applyClassPreset() { state.charClass = document.getElementById("charClass").value; updateCustom(); }
+
+    function updateCustom() {
+      const name = document.getElementById("charName").value.trim() || "Kaelen";
+      const clsKey = document.getElementById("charClass").value;
+      const hair = document.getElementById("hairColor").value;
+      const size = document.getElementById("bodySize").value;
+      const trait = document.getElementById("charTrait").value;
+
+      state.name = name; state.charClass = clsKey; state.hairColor = hair; state.bodySize = size; state.trait = trait;
+      const c = CLASSES[clsKey];
+      const sizeLabel = document.getElementById("bodySize").selectedOptions[0].text;
+      const traitLabel = document.getElementById("charTrait").selectedOptions[0].text;
+
+      document.getElementById("loreQuote").textContent = c.loreEs;
+      document.getElementById("prevTitle").textContent = name;
+      document.getElementById("prevMeta").textContent = `${c.es} · ${sizeLabel}`;
+      document.getElementById("prevTrait").textContent = `Rasgo: ${traitLabel}`;
+      document.getElementById("prevWeapon").textContent = `Arma: ${c.weaponEs}`;
+      document.getElementById("classPassiveBox").innerHTML = `<strong>${c.weaponEs}:</strong> ${c.passiveEs}`;
+      drawAvatar();
+      renderHud();
+    }
+
+    function confirmCharacter() { updateCustom(); state.allyHp = getMaxHp(); addLog(`Consagraste a ${state.name}, ${CLASSES[state.charClass].es}.`); saveState(); renderAll(); }
+
+    function upgradeStat(type) {
+      if (state.diamonds < 10) { addLog("Necesitas 10 ◆ en el Altar."); return; }
+      state.diamonds -= 10;
+      if (type === "pwr") { state.bonusPwr += 6; addLog("Forjaste el filo: +6 Poder."); }
+      else { state.bonusHp += 25; state.allyHp = Math.min(getMaxHp(), state.allyHp + 25); addLog("Consagraste vitalidad: +25 HP."); }
+      saveState(); renderAll();
+    }
+
+    function unlockRelic() {
+      if (state.relics?.bloodSeal) { addLog("Ya despertaste el Sello Carmesí."); return; }
+      if (state.diamonds < 15) { addLog("Necesitas 15 ◆ para despertar el Sello Carmesí."); return; }
+      state.diamonds -= 15;
+      state.relics = { ...state.relics, bloodSeal: true };
+      state.allyHp = getMaxHp();
+      addLog("¡Reliquia despertada! Sello Carmesí activo (+12 PWR, +30 HP).");
+      saveState(); renderAll();
+    }
+
+    function changeZone(startLvl) { state.level = Math.max(1, Math.min(200, Number(startLvl) || 1)); spawnMob(state.level, "normal"); animState.npcBubble = null; addLog(`Entraste a ${getZoneByLevel(state.level).es} (Nv. ${state.level}).`); saveState(); renderAll(); }
+    function changeDiff(diffKey) { if (!DIFFS[diffKey]) return; state.diff = diffKey; spawnMob(state.level, state.mob.isBoss ? "boss" : state.mob.isRaid ? "raid" : "normal"); addLog(`Dificultad: ${DIFFS[diffKey].es}.`); saveState(); renderAll(); }
+    function stepZoneLevel() { state.level = state.level >= 200 ? 1 : state.level + 1; document.getElementById("zoneSelect").value = String(getZoneByLevel(state.level).min); spawnMob(state.level, "normal"); saveState(); renderAll(); }
+    function summonBoss() { spawnMob(state.level, "boss"); addLog(`¡Jefe de Región invocado en Nv. ${state.level}!`); saveState(); renderAll(); }
+    function summonRaid() { spawnMob(state.level, "raid"); addLog(`¡RAID invocado en Nv. ${state.level}!`); saveState(); renderAll(); }
+
+    function talkToNpc() {
+      const z = getZoneByLevel(state.level);
+      animState.npcBubble = { speaker: z.npcName, text: z.npcLine, ttl: 7.5 };
+      addLog(`${z.npcName}: “${z.npcLine}”`);
+      saveState();
+    }
+
+    function spawnFloat(x, y, text, color = "#f4efe6") { animState.floats.push({ x, y, text, color, life: 1.0 }); }
+
+    function spawnBurst(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const spd = 36 + Math.random() * 78;
+        animState.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 24, r: 3 + Math.random() * 3, color, life: 0.55 + Math.random() * 0.25 });
+      }
+    }
+
+    function triggerJump() {
+      const maxJumps = state.relics?.doubleJump ? 2 : 1;
+      if (animState.grounded || animState.jumpsUsed < maxJumps) {
+        animState.vy = animState.jumpsUsed === 0 ? -325 : -295;
+        animState.grounded = false;
+        animState.jumpsUsed += 1;
+        spawnBurst(animState.px, animState.py + 28, animState.jumpsUsed > 1 ? "#34d399" : "#a39bb5", 7);
+      }
+    }
+
+    function triggerDropPlatform() {
+      if (animState.py < 180) { animState.dropThroughTimer = 0.22; animState.grounded = false; animState.py += 4; }
+    }
+
+    function triggerDash() {
+      if (animState.dashCd > 0) return;
+      animState.dashTimer = 0.16; animState.dashCd = 0.65; animState.invuln = 0.25;
+      animState.vx = (animState.facing || 1) * 520; animState.vy = 0;
+      spawnBurst(animState.px, animState.py, CLASSES[state.charClass]?.trim || "#38bdf8", 12);
+    }
+
+    function combatTick(isSkill = false) {
+      state.combo = Math.min(25, (state.combo || 0) + 1);
+      state.comboTimer = 4.5;
+      const pwr = getTotalPower();
+      const wRarity = RARITIES.find(r => r.id === state.equippedWeapon?.rarity) || RARITIES[0];
+      const crit = Math.random() < (state.charClass === "weaver" ? 0.28 : 0.14);
+      const aerialBonus = !animState.grounded ? 1.15 : 1.0;
+      let dmg = Math.round(pwr * (isSkill ? 2.15 : 1.0) * aerialBonus * (crit ? 1.55 : 1.0) * (0.9 + Math.random() * 0.2));
+      if (state.charClass === "flagellant") dmg += Math.round(pwr * 0.18);
+      if (state.charClass === "nightstalker" && Math.random() < 0.2) dmg += Math.round(pwr * 0.65);
+
+      state.mob.hp = Math.max(0, state.mob.hp - dmg);
+      state.mob.phase = getBossPhase(state.mob.hp, state.mob.maxHp, state.mob.isBoss, state.mob.isRaid);
+      animState.allyRecoil = 10; animState.mobRecoil = 12;
+      animState.slash = { x: 458, y: 180, color: isSkill ? "#38bdf8" : wRarity.color, life: 0.24, isSkill };
+      spawnBurst(480, 176, isSkill ? "#38bdf8" : wRarity.color, isSkill ? 20 : 11);
+      spawnFloat(462 + (Math.random() * 20 - 10), 132, `-${dmg}${crit ? "!" : ""}`, crit ? "#facc15" : "#fca5a5");
+
+      if (state.mob.hp <= 0) {
+        const z = getZoneByLevel(state.level);
+        const d = DIFFS[state.diff] || DIFFS.normal;
+        const wasBoss = state.mob.isBoss;
+        const bossMult = state.mob.isBoss ? 22 : state.mob.isRaid ? 12 : 2;
+        const classMult = state.charClass === "gravekeeper" && (state.mob.isBoss || state.mob.isRaid) ? 1.15 : 1.0;
+        const gainedDiamonds = Math.max(1, Math.round(bossMult * d.dropBonus * classMult * (0.85 + Math.random() * 0.45)));
+        state.diamonds += gainedDiamonds;
+
+        if (wasBoss && !state.brokenSeals.includes(z.id)) {
+          state.brokenSeals.push(z.id);
+          addLog(`¡Sello roto! ${z.sealName} quebrado (+5 Poder permanente).`);
+        }
+
+        if (Math.random() < (state.mob.isBoss ? 0.9 : state.mob.isRaid ? 0.65 : 0.42)) {
+          const maxIdx = Math.min(RARITIES.length - 1, (state.level > 80 ? 3 : 2) + (state.combo >= 8 ? 1 : 0));
+          const rar = RARITIES[Math.floor(Math.random() * (maxIdx + 1))];
+          const slot = Math.random() < 0.5 ? "weapon" : "armor";
+          const itemPwr = Math.round((8 + state.level * 1.1) * rar.mult);
+          const itemName = `${slot === "weapon" ? "Mandoble" : "Coraza"} de ${z.es.split(" ")[0]}`;
+          state.bag.unshift({ id: "loot_" + Date.now() + "_" + Math.floor(Math.random() * 999), name: itemName, slot, rarity: rar.id, power: itemPwr });
+          if (state.bag.length > 24) state.bag.pop();
+          addLog(`Abatiste a ${state.mob.name}: +${gainedDiamonds} ◆ y [${rar.labelEs}] ${itemName} (+${itemPwr}).`);
+        } else {
+          addLog(`Abatiste a ${state.mob.name}: +${gainedDiamonds} ◆ (Racha x${state.combo}).`);
+        }
+
+        if (state.level < 200 && Math.random() < 0.35) state.level += 1;
+        spawnMob(state.level, "normal");
+      } else if (animState.invuln <= 0) {
+        const phaseMult = state.mob.phase.includes("FASE II") ? 1.3 : 1.0;
+        const mobAtk = Math.max(4, Math.round((7 + state.level * 1.05) * (DIFFS[state.diff]?.mult || 1) * (state.mob.isBoss ? 1.85 : state.mob.isRaid ? 1.5 : 1) * phaseMult * 0.55));
+        state.allyHp = Math.max(20, state.allyHp - mobAtk);
+        if (state.allyHp <= 25) { state.allyHp = getMaxHp(); addLog("El cáliz restauró tu vitalidad."); }
+      }
+
+      if (state.skillCd > 0) state.skillCd = Math.max(0, state.skillCd - 1);
+      saveState(); renderAll();
+    }
+
+    function useClassSkill() {
+      if (state.skillCd > 0) { addLog(`En enfriamiento (${state.skillCd} turnos).`); return; }
+      state.skillCd = 3; triggerDash(); addLog(`${state.name} desata ${CLASSES[state.charClass].skillEs}!`); combatTick(true);
+    }
+
+    function duelPvp() {
+      const pwr = getTotalPower();
+      if (pwr >= Math.round(pwr * (0.75 + Math.random() * 0.55))) { state.pvp += 18; state.diamonds += 6; addLog("Victoria PvP (+18 Rating, +6 ◆)."); }
+      else { state.pvp = Math.max(500, state.pvp - 12); addLog("Derrota PvP (-12 Rating)."); }
+      saveState(); renderAll();
+    }
+
+    function equipItem(id) {
+      const idx = state.bag.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const chosen = state.bag.splice(idx, 1)[0];
+      if (chosen.slot === "armor") { if (state.equippedArmor) state.bag.unshift(state.equippedArmor); state.equippedArmor = chosen; }
+      else { if (state.equippedWeapon) state.bag.unshift(state.equippedWeapon); state.equippedWeapon = chosen; }
+      state.allyHp = getMaxHp(); addLog(`Equipaste ${chosen.name} (+${chosen.power} Poder).`); saveState(); renderAll();
+    }
+
+    function buyMarketItem(id) {
+      const idx = state.market.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const listing = state.market[idx];
+      if (state.diamonds < listing.price) { addLog("Diamantes insuficientes."); return; }
+      state.diamonds -= listing.price; state.market.splice(idx, 1);
+      state.bag.unshift({ id: "m_buy_" + Date.now(), name: listing.name, slot: listing.slot || "weapon", rarity: listing.rarity, power: listing.power });
+      state.market.push({ id: "m_" + Date.now(), seller: "Kael_Shadow", name: "Hoja de Ceniza", slot: "weapon", rarity: "raro", power: Math.round(12 + state.level * 0.9), price: 26 });
+      addLog(`Adquiriste ${listing.name} por ${listing.price} ◆.`); saveState(); renderAll();
+    }
+
+    function renderRelics() {
+      const r = state.relics || {};
+      const sealsCount = state.brokenSeals?.length || 0;
+      document.getElementById("relicStrip").innerHTML = `
+        <span class="relic-pill ${r.doubleJump ? "unlocked" : ""}">✦ Doble Salto (+15% Aéreo)</span>
+        <span class="relic-pill ${r.shadowDash ? "unlocked" : ""}">✦ Dash Sombrío</span>
+        <span class="relic-pill ${r.bloodSeal ? "unlocked" : ""}">${r.bloodSeal ? "✦ Sello Carmesí (+12 PWR)" : "◇ Sello Carmesí (15 ◆)"}</span>
+        <span class="relic-pill ${sealsCount > 0 ? "unlocked" : ""}">❖ Sellos Rotos: ${sealsCount}/4 (+${sealsCount * 5} PWR)</span>
+      `;
+    }
+
+    function renderTop() {
+      document.getElementById("langSelect").value = state.lang;
+      document.getElementById("btnAuto").textContent = `Auto-Farmeo: ${state.auto ? "ON" : "OFF"}`;
+    }
+
+    function renderHud() {
+      const c = CLASSES[state.charClass] || CLASSES.flagellant;
+      const z = getZoneByLevel(state.level);
+      document.getElementById("hudName").textContent = state.name;
+      document.getElementById("hudClass").textContent = c.es;
+      document.getElementById("hudZone").textContent = `Nv. ${state.level} · ${z.es.split(" ")[0]}`;
+      document.getElementById("hudPower").textContent = String(getTotalPower());
+      document.getElementById("hudCombo").textContent = `x${getComboMultiplier().toFixed(2)} (${state.combo || 0})`;
+      document.getElementById("hudDiamonds").textContent = String(state.diamonds);
+      document.getElementById("hudPvp").textContent = String(state.pvp);
+
+      const maxHp = getMaxHp();
+      state.allyHp = Math.min(state.allyHp || maxHp, maxHp);
+      document.getElementById("allyName").textContent = state.name;
+      document.getElementById("allyStats").textContent = `HP ${state.allyHp}/${maxHp} · PWR ${getTotalPower()}`;
+      document.getElementById("allyHpBar").style.width = `${Math.max(0, Math.min(100, (state.allyHp / maxHp) * 100))}%`;
+
+      document.getElementById("mobName").textContent = state.mob.name;
+      document.getElementById("mobStats").textContent = `HP ${state.mob.hp}/${state.mob.maxHp} · ${state.mob.phase || "ACECHO"}`;
+      document.getElementById("mobHpBar").style.width = `${Math.max(0, Math.min(100, (state.mob.hp / Math.max(1, state.mob.maxHp)) * 100))}%`;
+      document.getElementById("btnSkill").textContent = state.skillCd > 0 ? `${c.skillEs} (${state.skillCd})` : c.skillEs;
+    }
+
+    function renderLists() {
+      const w = state.equippedWeapon, a = state.equippedArmor;
+      const rw = RARITIES.find(r => r.id === w?.rarity) || RARITIES[0];
+      const ra = RARITIES.find(r => r.id === a?.rarity) || RARITIES[0];
+      document.getElementById("equippedSummary").innerHTML = `
+        <div>Arma: <strong class="${rw.cls}">${w ? w.name : "Ninguna"}</strong> (+${w ? w.power : 0})</div>
+        <div>Armadura: <strong class="${ra.cls}">${a ? a.name : "Ninguna"}</strong> (+${a ? a.power : 0})</div>
+      `;
+      document.getElementById("bagList").innerHTML = state.bag.map(item => {
+        const r = RARITIES.find(x => x.id === item.rarity) || RARITIES[0];
+        return `<div class="row-item"><div><span class="${r.cls}"><strong>${item.name}</strong></span><div style="color:var(--muted);font-size:0.76rem;">${item.slot === "armor" ? "Armadura" : "Arma"} · ${r.labelEs} · +${item.power} Poder</div></div><button onclick="equipItem('${item.id}')">Equipar</button></div>`;
+      }).join("");
+      document.getElementById("marketList").innerHTML = state.market.map(m => {
+        const r = RARITIES.find(x => x.id === m.rarity) || RARITIES[0];
+        return `<div class="row-item"><div><span class="${r.cls}"><strong>${m.name}</strong></span><div style="color:var(--muted);font-size:0.76rem;">Peregrino: ${m.seller} · +${m.power} Poder</div></div><button onclick="buyMarketItem('${m.id}')">${m.price} ◆</button></div>`;
+      }).join("");
+    }
+
+    function renderLog() { document.getElementById("logBox").innerHTML = state.logs.map(line => `<p>• ${line}</p>`).join(""); }
+
+    function renderAll() {
+      try {
+        document.getElementById("charName").value = state.name;
+        document.getElementById("charClass").value = state.charClass;
+        document.getElementById("hairColor").value = state.hairColor;
+        document.getElementById("bodySize").value = state.bodySize;
+        document.getElementById("charTrait").value = state.trait;
+        document.getElementById("diffSelect").value = state.diff;
+        document.getElementById("zoneSelect").value = String(getZoneByLevel(state.level).min);
+        renderTop(); renderRelics(); updateCustom(); renderHud(); renderLists(); renderLog();
+      } catch (e) { console.error(e); }
+    }
+
+    function px(ctx, x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+
+    function drawDialogueBubble(ctx, x, y, speaker, text, accent) {
+      ctx.save();
+      const words = text.split(" "), lines = [];
+      let cur = "";
+      for (const word of words) {
+        const t = cur ? `${cur} ${word}` : word;
+        if (t.length <= 34) cur = t; else { if (cur) lines.push(cur); cur = word; }
+      }
+      if (cur) lines.push(cur);
+      const boxW = 258, boxH = 26 + lines.length * 15;
+      const bx = Math.max(12, Math.min(640 - boxW - 12, Math.round(x))), by = Math.max(26, Math.round(y - boxH - 12));
+      px(ctx, bx + 4, by + 4, boxW, boxH, "rgba(0,0,0,0.78)");
+      px(ctx, bx, by, boxW, boxH, "#120e1b");
+      ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.strokeRect(bx + 1, by + 1, boxW - 2, boxH - 2);
+      ctx.fillStyle = "#f3d678"; ctx.font = "bold 12px monospace"; ctx.fillText(speaker.toUpperCase(), bx + 10, by + 16);
+      ctx.fillStyle = "#f4efe6"; ctx.font = "12px monospace";
+      lines.forEach((ln, i) => ctx.fillText(ln, bx + 10, by + 32 + i * 15));
+      ctx.restore();
+    }
+
+    function drawPlatforms(ctx, z) {
+      for (const p of PLATFORMS) {
+        const w = p.x2 - p.x1;
+        px(ctx, p.x1 - 2, p.y - 2, w + 4, 12, "#09070e");
+        px(ctx, p.x1, p.y, w, 8, z.stone);
+        px(ctx, p.x1, p.y, w, 2, z.torch + "99");
+      }
+    }
+
+    function drawPixelNpc(ctx, x, y, torchColor) {
+      ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(x), Math.round(y)); ctx.scale(2, 2);
+      const ink = "#09070e";
+      px(ctx, -9, 15, 18, 3, "rgba(0,0,0,0.68)");
+      px(ctx, -6, -6, 12, 21, ink); px(ctx, -5, -5, 10, 19, "#322847"); px(ctx, -1, -5, 2, 19, "#d4af37");
+      px(ctx, -5, -15, 10, 10, ink); px(ctx, -4, -14, 8, 8, "#473b61"); px(ctx, -3, -12, 6, 5, "#e3c5ad");
+      px(ctx, 7, -17, 3, 32, ink); px(ctx, 9, -2, 3, 4, torchColor);
+      ctx.restore();
+    }
+
+    function drawPixelHero(ctx, x, y, opts) {
+      const { scale = 1, hairColor = "#e2e8f0", robe = "#7f1d1d", trim = "#fda4af", skin = "#e7b99a", skinDark = "#b47b5c", armorColor = null, weaponColor = null, clsKey = "flagellant", trait = "scar", bob = 0, recoil = 0, vx = 0 } = opts;
+      const ink = "#09070e", bodyRobe = armorColor || robe, edgeTrim = weaponColor || trim;
+      ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(x - recoil), Math.round(y + bob)); ctx.scale(scale * 2.25, scale * 2.25);
+      px(ctx, -10, 15, 20, 3, "rgba(0,0,0,0.72)");
+      const capeShift = vx > 20 ? -2 : vx < -20 ? 2 : (Math.sin(animState.t * 5) > 0 ? 1 : 0);
+      px(ctx, -9 + capeShift, -6, 6, 18, ink); px(ctx, -8 + capeShift, -5, 4, 16, bodyRobe);
+      const step = Math.abs(vx) > 15 ? (Math.sin(animState.t * 16) > 0 ? 2 : -2) : 0;
+      px(ctx, -6, 6 + step, 5, 9, ink); px(ctx, -5, 7 + step, 3, 4, skin); px(ctx, -5, 11 + step, 3, 3, "#475569");
+      px(ctx, 1, 6 - step, 5, 9, ink); px(ctx, 2, 7 - step, 3, 4, skinDark); px(ctx, 2, 11 - step, 3, 3, "#334155");
+      px(ctx, -7, -7, 14, 14, ink); px(ctx, -6, -6, 12, 12, skin); px(ctx, 2, -6, 4, 12, skinDark); px(ctx, -5, -5, 9, 5, bodyRobe);
+      px(ctx, -9, -8, 5, 6, ink); px(ctx, -8, -7, 3, 4, "#94a3b8");
+      px(ctx, 4, -8, 5, 6, ink); px(ctx, 5, -7, 3, 4, "#64748b");
+      px(ctx, -5, -15, 10, 8, ink); px(ctx, -4, -14, 8, 6, skin);
+      px(ctx, -7, -18, 13, 5, ink); px(ctx, -6, -17, 11, 3, hairColor);
+      px(ctx, 1, -11, 2, 2, ink);
+      if (trait === "scar") px(ctx, 0, -13, 1, 4, "#b91c1c");
+      if (trait === "ash_eyes") px(ctx, 1, -11, 2, 1, "#38bdf8");
+      if (trait === "blood_mark") px(ctx, 1, -10, 2, 2, "#ef4444");
+      px(ctx, 8, -16, 4, 15, ink); px(ctx, 9, -15, 2, 13, edgeTrim || "#e2e8f0");
+      ctx.restore();
+    }
+
+    function drawPixelEnemy(ctx, x, y, opts) {
+      const { enemyType = "barbarian", isBoss = false, isRaid = false, phase = "ACECHO", bob = 0, recoil = 0 } = opts;
+      const ink = "#09070e", scale = (isBoss ? 1.45 : isRaid ? 1.24 : 1.05) * 2.25;
+      ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(Math.round(x + recoil), Math.round(y + bob)); ctx.scale(scale, scale);
+      if (isBoss || isRaid) px(ctx, -12, -20, 24, 36, phase.includes("FASE II") ? "rgba(239,68,68,0.22)" : "rgba(250,204,21,0.14)");
+      px(ctx, -11, 15, 22, 3, "rgba(0,0,0,0.72)");
+      px(ctx, -7, -7, 14, 22, ink); px(ctx, -6, -6, 12, 12, enemyType === "warlock" ? "#582c8a" : "#c89678");
+      px(ctx, -7, -15, 14, 9, ink); px(ctx, -6, -14, 12, 7, "#94a3b8");
+      px(ctx, -9, -18, 3, 5, "#f1f5f9"); px(ctx, 6, -18, 3, 5, "#f1f5f9");
+      px(ctx, -12, -16, 4, 20, ink); px(ctx, -11, -15, 2, 18, "#cbd5e1");
+      if (isBoss) { px(ctx, -7, -23, 14, 3, "#d4af37"); px(ctx, -1, -27, 2, 4, "#ef4444"); }
+      ctx.restore();
+    }
+
+    function getEquippedColors() {
+      const wR = RARITIES.find(r => r.id === state.equippedWeapon?.rarity);
+      const aR = RARITIES.find(r => r.id === state.equippedArmor?.rarity);
+      return { weaponColor: wR && wR.id !== "comun" ? wR.color : null, armorColor: aR && aR.id !== "comun" ? aR.color : null };
+    }
+
+    function drawAvatar() {
+      const canvas = document.getElementById("avatarCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const c = CLASSES[state.charClass] || CLASSES.flagellant;
+      const eq = getEquippedColors();
+      drawPixelHero(ctx, 36, 48, { scale: (SIZE_SCALE[state.bodySize] || 1.0) * 1.12, hairColor: state.hairColor, robe: c.robe, trim: c.trim, skin: c.skin, skinDark: c.skinDark, armorColor: eq.armorColor, weaponColor: eq.weaponColor, clsKey: state.charClass, trait: state.trait, bob: Math.sin(animState.t * 2.5) > 0 ? 1 : 0 });
+    }
+
+    function drawStage() {
+      const canvas = document.getElementById("stageCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height, groundY = 220;
+      const z = getZoneByLevel(state.level), c = CLASSES[state.charClass] || CLASSES.flagellant, eq = getEquippedColors();
+      const sealBroken = (state.brokenSeals || []).includes(z.id);
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, z.bgTop); grad.addColorStop(1, z.bgBot);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+
+      for (let by = 28; by < groundY; by += 18) {
+        px(ctx, 0, by, w, 2, z.mortar);
+        const offset = ((by / 18) | 0) % 2 === 0 ? 0 : 24;
+        for (let bx = offset; bx < w; bx += 48) { px(ctx, bx, by, 2, 18, z.mortar); px(ctx, bx + 2, by + 2, 44, 2, z.stone); }
+      }
+
+      for (const tx of [132, 320, 508]) {
+        px(ctx, tx - 3, 90, 6, 7, "#fef08a"); px(ctx, tx - 2, 87, 4, 4, z.torch); px(ctx, tx - 2, 97, 4, 10, "#e2e8f0");
+      }
+
+      drawPlatforms(ctx, z);
+      px(ctx, 0, groundY, w, h - groundY, "#120e1a");
+      px(ctx, 0, groundY, w, 2, "rgba(212, 175, 55, 0.42)");
+      drawPixelNpc(ctx, 76, groundY - 30, z.torch);
+
+      ctx.fillStyle = "#f4efe6"; ctx.font = "bold 13px monospace";
+      ctx.fillText(`${z.es.toUpperCase()} · NV.${state.level} · ${sealBroken ? "SELLO ROTO" : z.sealName.toUpperCase()}`, 14, 20);
+      if (state.combo > 1) { ctx.fillStyle = "#facc15"; ctx.fillText(`RACHA x${state.combo}`, w - 120, 20); }
+
+      for (const g of animState.afterimages) {
+        ctx.save(); ctx.globalAlpha = g.life * 0.45;
+        drawPixelHero(ctx, g.x, g.y, { scale: SIZE_SCALE[state.bodySize] || 1.0, hairColor: c.trim, robe: c.robe, trim: c.trim, skin: c.skin, skinDark: c.skinDark, clsKey: state.charClass, trait: "none" });
+        ctx.restore();
+      }
+
+      drawPixelHero(ctx, animState.px, animState.py, { scale: SIZE_SCALE[state.bodySize] || 1.0, hairColor: state.hairColor, robe: c.robe, trim: c.trim, skin: c.skin, skinDark: c.skinDark, armorColor: eq.armorColor, weaponColor: eq.weaponColor, clsKey: state.charClass, trait: state.trait, bob: animState.grounded && Math.sin(animState.t * 3) > 0 ? 2 : 0, recoil: animState.allyRecoil, vx: animState.vx });
+      drawPixelEnemy(ctx, 480, groundY - 32, { enemyType: z.enemyType, isBoss: state.mob.isBoss, isRaid: state.mob.isRaid, phase: state.mob.phase, bob: Math.cos(animState.t * 2.5) > 0 ? 2 : 0, recoil: animState.mobRecoil });
+
+      if (animState.slash && animState.slash.life > 0) {
+        ctx.save(); ctx.strokeStyle = animState.slash.color; ctx.lineWidth = animState.slash.isSkill ? 6 : 4;
+        ctx.globalAlpha = Math.min(1, animState.slash.life * 4);
+        ctx.beginPath(); ctx.arc(animState.slash.x, animState.slash.y, animState.slash.isSkill ? 36 : 26, -0.9, 0.9); ctx.stroke(); ctx.restore();
+      }
+
+      for (const p of animState.particles) { ctx.save(); ctx.globalAlpha = Math.max(0, p.life); px(ctx, p.x, p.y, p.r, p.r, p.color); ctx.restore(); }
+      for (const f of animState.floats) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, f.life * 1.4); ctx.fillStyle = "#09070e"; ctx.font = "bold 15px monospace";
+        ctx.fillText(f.text, Math.round(f.x) + 1, Math.round(f.y) + 1); ctx.fillStyle = f.color; ctx.fillText(f.text, Math.round(f.x), Math.round(f.y)); ctx.restore();
+      }
+      if (animState.npcBubble && animState.npcBubble.ttl > 0) drawDialogueBubble(ctx, 56, groundY - 72, animState.npcBubble.speaker, animState.npcBubble.text, z.torch);
+    }
+
+    window.addEventListener("keydown", e => {
+      keys[e.code] = true;
+      if ((e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp") && document.activeElement.tagName !== "INPUT") { e.preventDefault(); triggerJump(); }
+      if ((e.code === "KeyS" || e.code === "ArrowDown") && document.activeElement.tagName !== "INPUT") triggerDropPlatform();
+      if (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK") triggerDash();
+      if (e.code === "KeyJ") combatTick(false);
+    });
+    window.addEventListener("keyup", e => { keys[e.code] = false; });
+
+    let lastFrame = performance.now(), autoTimer = 0;
+
+    function loop(now) {
+      try {
+        const dt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now; animState.t += dt;
+        if (animState.npcBubble) { animState.npcBubble.ttl -= dt; if (animState.npcBubble.ttl <= 0) animState.npcBubble = null; }
+        if (state.combo > 0) { state.comboTimer = (state.comboTimer || 4.5) - dt; if (state.comboTimer <= 0) { state.combo = 0; state.comboTimer = 0; renderHud(); } }
+
+        const groundY = 184, moveLeft = keys["KeyA"] || keys["ArrowLeft"], moveRight = keys["KeyD"] || keys["ArrowRight"];
+        animState.dashCd = Math.max(0, animState.dashCd - dt); animState.invuln = Math.max(0, animState.invuln - dt); animState.dropThroughTimer = Math.max(0, animState.dropThroughTimer - dt);
+
+        if (animState.dashTimer > 0) { animState.dashTimer -= dt; animState.afterimages.push({ x: animState.px, y: animState.py, life: 0.24 }); }
+        else { animState.vx += ((moveLeft ? -215 : moveRight ? 215 : 0) - animState.vx) * Math.min(1, dt * 16); }
+
+        if (moveLeft) animState.facing = -1;
+        if (moveRight) animState.facing = 1;
+
+        const prevY = animState.py;
+        if (!animState.grounded) animState.vy += 880 * dt;
+        animState.px = Math.max(70, Math.min(430, animState.px + animState.vx * dt));
+        animState.py += animState.vy * dt;
+
+        let landed = false;
+        if (animState.vy >= 0 && animState.dropThroughTimer <= 0) {
+          for (const p of PLATFORMS) {
+            if (animState.px >= p.x1 && animState.px <= p.x2 && prevY + 34 <= p.y + 4 && animState.py + 34 >= p.y) {
+              animState.py = p.y - 34; animState.vy = 0; animState.grounded = true; animState.jumpsUsed = 0; landed = true; break;
+            }
+          }
+        }
+        if (!landed) {
+          if (animState.py >= groundY) { animState.py = groundY; animState.vy = 0; animState.grounded = true; animState.jumpsUsed = 0; }
+          else animState.grounded = false;
+        }
+
+        animState.allyRecoil = Math.max(0, animState.allyRecoil - dt * 45);
+        animState.mobRecoil = Math.max(0, animState.mobRecoil - dt * 55);
+        if (animState.slash) { animState.slash.life -= dt; if (animState.slash.life <= 0) animState.slash = null; }
+        animState.afterimages = animState.afterimages.filter(g => { g.life -= dt; return g.life > 0; });
+        animState.particles = animState.particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 140 * dt; p.life -= dt; return p.life > 0; });
+        animState.floats = animState.floats.filter(f => { f.y -= 32 * dt; f.life -= dt; return f.life > 0; });
+
+        if (state.auto) { autoTimer += dt; if (autoTimer >= 1.6) { autoTimer = 0; combatTick(false); } }
+        drawAvatar(); drawStage();
+      } catch (e) { console.error(e); }
+      requestAnimationFrame(loop);
+    }
+
+    spawnMob(state.level, state.mob?.isBoss ? "boss" : state.mob?.isRaid ? "raid" : "normal");
+    renderAll();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
