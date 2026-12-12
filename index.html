@@ -3,169 +3,375 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CURSED CRYPT — Dark Metroidvania Pixel RPG</title>
+  <title>CURSED CRYPT — Dark Metroidvania 2D RPG</title>
   <style>
     :root {
       --bg: #060509;
-      --panel: rgba(15, 12, 22, 0.96);
+      --panel: #110e1a;
       --panel-2: #191524;
       --border: #2c253d;
-      --border-gold: rgba(212, 175, 55, 0.52);
-      --text: #f4efe6;
-      --muted: #9f96b0;
       --gold: #d4af37;
       --gold-soft: #f3d678;
-      --excelente: #38bdf8;
-      --epico: #c084fc;
-      --raro: #34d399;
+      --text: #f4efe6;
+      --muted: #9f96b0;
       --comun: #cbd5e1;
+      --raro: #34d399;
+      --epico: #c084fc;
+      --excelente: #38bdf8;
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Georgia, "Times New Roman", serif;
       background:
-        radial-gradient(ellipse at 50% -10%, rgba(153, 27, 27, 0.24) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% -10%, rgba(153, 27, 27, 0.25) 0%, transparent 55%),
         radial-gradient(circle at 15% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 42%),
         var(--bg);
       color: var(--text);
       line-height: 1.48;
     }
-    .ui-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .container { max-width: 1280px; margin: 0 auto; padding: 18px 22px 58px; }
-    .hero-banner {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
-      padding: 18px 22px;
-      background: linear-gradient(180deg, rgba(26, 20, 38, 0.96) 0%, rgba(12, 10, 18, 0.98) 100%);
-      border: 1px solid var(--border-gold); border-radius: 14px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+
+    .ui-sans {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 22px 56px;
+    }
+
+    .hero-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 18px 22px;
+      background: linear-gradient(180deg, #1b1528 0%, #0d0b14 100%);
+      border: 1px solid rgba(212, 175, 55, 0.52);
+      border-radius: 14px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    }
+
     .brand-kicker {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
     }
-    .brand h1 { margin: 0; font-size: 1.72rem; letter-spacing: 0.14em; color: var(--text); }
-    .brand p { margin: 5px 0 0; font-size: 0.88rem; color: var(--muted); font-style: italic; }
-    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      letter-spacing: 0.14em;
+    }
+
+    .brand p {
+      margin: 5px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
     select, input, button {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 0.85rem; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); padding: 8px 12px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 12px;
     }
-    button { cursor: pointer; transition: border-color 0.15s ease; }
+
+    button {
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
     button:hover { border-color: var(--gold); }
+    button:active { transform: translateY(1px); }
+
     button.primary {
       background: linear-gradient(180deg, #e7c656 0%, #bd9522 100%);
-      color: #09080c; font-weight: 700; border-color: var(--gold);
+      color: #09080c;
+      font-weight: 700;
+      border-color: var(--gold);
     }
+
     button.danger {
-      background: linear-gradient(180deg, rgba(185, 28, 28, 0.42) 0%, rgba(127, 29, 29, 0.25) 100%);
-      border-color: #ef4444; color: #fecaca; font-weight: 600;
+      background: linear-gradient(180deg, rgba(185, 28, 28, 0.45) 0%, rgba(127, 29, 29, 0.28) 100%);
+      border-color: #ef4444;
+      color: #fecaca;
+      font-weight: 600;
     }
+
     button.skill {
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.24) 0%, rgba(2, 132, 199, 0.14) 100%);
-      border-color: rgba(56, 189, 248, 0.55); color: #bae6fd; font-weight: 600;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.25) 0%, rgba(2, 132, 199, 0.15) 100%);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #bae6fd;
+      font-weight: 600;
     }
+
     .hud {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 12px; margin: 16px 0 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+      margin: 16px 0 18px;
     }
+
     .hud-box {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
     }
+
     .hud-box span {
-      display: block; font-size: 0.74rem; color: var(--muted);
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     .hud-box strong {
-      font-size: 1.14rem; color: var(--gold-soft);
+      font-size: 1.12rem;
+      color: var(--gold-soft);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .layout { display: grid; grid-template-columns: 345px 1fr; gap: 18px; }
-    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 345px 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
     .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-      padding: 18px; margin-bottom: 16px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
     }
+
     .card h2 {
-      margin: 0 0 12px; font-size: 1.05rem; letter-spacing: 0.04em;
-      color: var(--gold-soft); border-bottom: 1px solid var(--border); padding-bottom: 8px;
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--gold-soft);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
     }
+
     .lore-strip {
-      background: rgba(10, 8, 15, 0.85); border-left: 3px solid var(--gold);
-      padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 0.82rem;
-      color: #ded6c6; margin-bottom: 12px; font-style: italic;
+      background: #09070e;
+      border-left: 3px solid var(--gold);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.82rem;
+      color: #ded6c6;
+      margin-bottom: 12px;
+      font-style: italic;
     }
+
     .field { margin-bottom: 11px; }
+
     .field label {
-      display: block; font-size: 0.79rem; color: var(--muted); margin-bottom: 4px;
+      display: block;
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-bottom: 4px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     .field select, .field input { width: 100%; }
+
     .avatar-preview {
-      display: flex; align-items: center; gap: 14px; background: #09070e;
-      border: 1px solid var(--border-gold); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #09070e;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
     }
+
     #avatarCanvas {
-      width: 104px; height: 120px; border-radius: 8px; border: 1px solid rgba(212, 175, 55, 0.35);
-      background: radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.18), #060509 78%);
-      image-rendering: pixelated; flex-shrink: 0;
+      width: 104px;
+      height: 120px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: #060509;
+      image-rendering: pixelated;
+      flex-shrink: 0;
     }
+
     .passive-box {
-      background: #09070e; border: 1px solid var(--border-gold); border-radius: 8px;
-      padding: 10px 12px; font-size: 0.82rem; color: var(--muted); margin-bottom: 12px;
+      background: #09070e;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 12px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     .passive-box strong { color: var(--gold-soft); }
+
     .stage-wrap {
-      position: relative; border-radius: 12px; overflow: hidden;
-      border: 1px solid var(--border-gold); background: #050408; margin-bottom: 10px;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      background: #050408;
+      margin-bottom: 10px;
     }
+
     #stageCanvas {
-      width: 100%; height: auto; aspect-ratio: 16 / 6.8; display: block; image-rendering: pixelated;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 6.8;
+      display: block;
+      image-rendering: pixelated;
     }
+
     .stage-hud {
-      padding: 12px 14px; background: #0b0912; border-top: 1px solid var(--border);
+      padding: 12px 14px;
+      background: #0b0912;
+      border-top: 1px solid var(--border);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    .hp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 640px) { .hp-row { grid-template-columns: 1fr; gap: 6px; } }
-    .bar { height: 9px; background: #221c30; border-radius: 999px; overflow: hidden; margin-top: 5px; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, #991b1b, #ef4444); width: 100%; transition: width 0.2s ease; }
-    .bar-fill.ally { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+
+    .hp-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .hp-row { grid-template-columns: 1fr; gap: 6px; }
+    }
+
+    .bar {
+      height: 9px;
+      background: #221c30;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #991b1b, #ef4444);
+      width: 100%;
+      transition: width 0.2s ease;
+    }
+
+    .bar-fill.ally {
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+    }
+
     .controls-hint {
-      font-size: 0.77rem; color: var(--muted); margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     .relic-strip {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 0.76rem;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.76rem;
     }
+
     .relic-pill {
-      background: #120e1c; border: 1px solid rgba(212, 175, 55, 0.35);
-      border-radius: 999px; padding: 3px 10px; color: #e6dec8;
+      background: #120e1c;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 999px;
+      padding: 3px 10px;
+      color: #e6dec8;
     }
-    .relic-pill.unlocked { border-color: #34d399; color: #a7f3d0; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+
+    .relic-pill.unlocked {
+      border-color: #34d399;
+      color: #a7f3d0;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
     .list {
-      display: flex; flex-direction: column; gap: 8px; max-height: 295px; overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 295px;
+      overflow-y: auto;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     .row-item {
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
-      padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.83rem;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.83rem;
     }
+
     .r-comun { color: var(--comun); }
     .r-raro { color: var(--raro); }
     .r-epico { color: var(--epico); }
     .r-excelente { color: var(--excelente); font-weight: 700; }
+
     .log {
-      background: #09070e; border: 1px solid var(--border); border-radius: 9px;
-      padding: 10px 12px; max-height: 150px; overflow-y: auto; font-size: 0.82rem; color: var(--muted);
+      background: #09070e;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      max-height: 155px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      color: var(--muted);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     .log p { margin: 0 0 4px; }
   </style>
 </head>
@@ -173,9 +379,9 @@
   <div class="container">
     <header class="hero-banner">
       <div class="brand">
-        <div class="brand-kicker">Crónica de los Cinco Sellos · Dark Metroidvania Pixel RPG</div>
+        <div class="brand-kicker">Cronica de los Cinco Sellos · Dark Metroidvania 2D RPG</div>
         <h1>CURSED CRYPT</h1>
-        <p>Explora cámaras de piedra, rompe sellos de región, esquiva proyectiles de jefe y forja reliquias.</p>
+        <p id="uiSubtitle">Explora camaras de piedra, rompe sellos de region, esquiva proyectiles y forja reliquias.</p>
       </div>
       <div class="top-actions">
         <button onclick="toggleAuto()" id="btnAuto">Auto-Farmeo: ON</button>
@@ -187,7 +393,7 @@
     <div class="hud">
       <div class="hud-box"><span>Portador</span><strong id="hudName">Kaelen</strong></div>
       <div class="hud-box"><span>Orden / Clase</span><strong id="hudClass">Flagelante</strong></div>
-      <div class="hud-box"><span>Región y Nv.</span><strong id="hudZone">Nv. 1</strong></div>
+      <div class="hud-box"><span>Region y Nv.</span><strong id="hudZone">Nv. 1</strong></div>
       <div class="hud-box"><span>Poder Total</span><strong id="hudPower">36</strong></div>
       <div class="hud-box"><span>Racha Penitente</span><strong id="hudCombo">x1 (0)</strong></div>
       <div class="hud-box"><span>Diamantes de Sangre</span><strong id="hudDiamonds">44</strong></div>
@@ -198,14 +404,14 @@
       <div>
         <div class="card">
           <h2>Portador y Orden</h2>
-          <div class="lore-strip" id="loreQuote">“Cada herida abierta en su propio manto aviva la llama carmesí contra los impuros.”</div>
+          <div class="lore-strip" id="loreQuote">"Cada herida abierta en su propio manto aviva la llama carmesi contra los impuros."</div>
           <div class="avatar-preview">
             <canvas id="avatarCanvas" width="76" height="88"></canvas>
             <div class="ui-sans" style="font-size:0.82rem;color:var(--muted);">
               <div><strong id="prevTitle" style="color:var(--text);">Kaelen</strong></div>
-              <div id="prevMeta">Flagelante · Estándar</div>
+              <div id="prevMeta">Flagelante · Estandar</div>
               <div id="prevTrait">Rasgo: Cicatriz Penitente</div>
-              <div id="prevWeapon" style="color:var(--gold-soft);margin-top:2px;">Arma: Hoja y Flagelo Carmesí</div>
+              <div id="prevWeapon" style="color:var(--gold-soft);margin-top:2px;">Arma: Hoja y Flagelo Carmesi</div>
             </div>
           </div>
 
@@ -217,10 +423,10 @@
           <div class="field">
             <label for="charClass">Orden / Clase (5 Clases)</label>
             <select id="charClass" onchange="applyClassPreset()">
-              <option value="flagellant">1. Flagelante · Mandoble / Látigo</option>
+              <option value="flagellant">1. Flagelante · Mandoble / Latigo</option>
               <option value="inquisitor">2. Inquisidor · Maza del Juicio</option>
-              <option value="gravekeeper">3. Sepulturero · Guadaña de Tumba</option>
-              <option value="weaver">4. Tejedor de Ceniza · Báculo de Brasa</option>
+              <option value="gravekeeper">3. Sepulturero · Guadana de Tumba</option>
+              <option value="weaver">4. Tejedor de Ceniza · Baculo de Brasa</option>
               <option value="nightstalker">5. Acechador Nocturno · Espada y Daga</option>
             </select>
           </div>
@@ -230,18 +436,18 @@
           <div class="field">
             <label for="hairColor">Melena / Capirote</label>
             <select id="hairColor" onchange="updateCustom()">
-              <option value="#e2e8f0">Ceniza Pálida</option>
-              <option value="#dc2626">Carmesí Ardiente</option>
-              <option value="#475569">Hierro Sombrío</option>
+              <option value="#e2e8f0">Ceniza Palida</option>
+              <option value="#dc2626">Carmesi Ardiente</option>
+              <option value="#475569">Hierro Sombrio</option>
               <option value="#eab308">Oro Viejo</option>
             </select>
           </div>
 
           <div class="field">
-            <label for="bodySize">Complexión</label>
+            <label for="bodySize">Complexion</label>
             <select id="bodySize" onchange="updateCustom()">
               <option value="slender">Esbelto (0.92x)</option>
-              <option value="standard" selected>Estándar (1.02x)</option>
+              <option value="standard" selected>Estandar (1.02x)</option>
               <option value="massive">Imponente (1.14x)</option>
             </select>
           </div>
@@ -264,7 +470,7 @@
           <div style="display:flex;flex-direction:column;gap:8px;">
             <button onclick="upgradeStat('pwr')">Forjar Filo (+6 Poder) · 10 ◆</button>
             <button onclick="upgradeStat('hp')">Consagrar Vitalidad (+25 HP) · 10 ◆</button>
-            <button onclick="unlockRelic()">Despertar Sello Carmesí (+12 PWR, +30 HP) · 15 ◆</button>
+            <button onclick="unlockRelic()">Despertar Sello Carmesi (+12 PWR, +30 HP) · 15 ◆</button>
             <button onclick="temperEquippedWeapon()">Templar Arma Equipada (+5 PWR) · 12 ◆</button>
           </div>
         </div>
@@ -272,13 +478,13 @@
 
       <div>
         <div class="card">
-          <h2>Cámara de Caza, Sellos y Jefes</h2>
+          <h2>Camara de Caza, Sellos y Jefes</h2>
           <div class="btn-row" style="margin-bottom:10px;">
             <select id="zoneSelect" onchange="changeZone(this.value)">
-              <option value="1">I · Atrio de los Cirios (Nv. 1–40)</option>
-              <option value="41">II · Osario del Silencio (Nv. 41–80)</option>
-              <option value="81">III · Catacumbas de Sangre (Nv. 81–140)</option>
-              <option value="141">IV · Abismo del Penitente (Nv. 141–200)</option>
+              <option value="1">I · Atrio de los Cirios (Nv. 1-40)</option>
+              <option value="41">II · Osario del Silencio (Nv. 41-80)</option>
+              <option value="81">III · Catacumbas de Sangre (Nv. 81-140)</option>
+              <option value="141">IV · Abismo del Penitente (Nv. 141-200)</option>
             </select>
 
             <select id="diffSelect" onchange="changeDiff(this.value)">
@@ -288,7 +494,7 @@
             </select>
 
             <button onclick="stepZoneLevel()">Subir Nv. (+1)</button>
-            <button class="danger" onclick="summonBoss()">Invocar Jefe de Región</button>
+            <button class="danger" onclick="summonBoss()">Invocar Jefe de Region</button>
           </div>
 
           <div class="relic-strip" id="relicStrip"></div>
@@ -302,7 +508,7 @@
                   <div class="bar"><div class="bar-fill ally" id="allyHpBar"></div></div>
                 </div>
                 <div>
-                  <strong id="mobName">Bárbaro de Cirios Nv.1</strong> <span id="mobStats" style="color:var(--muted);font-size:0.8rem;"></span>
+                  <strong id="mobName">Barbaro de Cirios Nv.1</strong> <span id="mobStats" style="color:var(--muted);font-size:0.8rem;"></span>
                   <div class="bar"><div class="bar-fill" id="mobHpBar"></div></div>
                 </div>
               </div>
@@ -333,13 +539,13 @@
           </div>
 
           <div class="card">
-            <h2>Mercado de Peregrinos (2P · Comisión)</h2>
+            <h2>Mercado de Peregrinos (2P · Comision)</h2>
             <div class="list" id="marketList"></div>
           </div>
         </div>
 
         <div class="card">
-          <h2>Crónica de la Cripta</h2>
+          <h2>Cronica de la Cripta</h2>
           <div class="log" id="logBox"></div>
         </div>
       </div>
@@ -347,37 +553,125 @@
   </div>
 
   <script>
-    const SAVE_KEY = "cursed_crypt_v16";
-    const CLASSES = {
-      flagellant: { es: "Flagelante", weaponEs: "Hoja y Flagelo Carmesí", loreEs: "“Cada herida abierta en su propio manto aviva la llama carmesí contra los impuros.”", passiveEs: "Pasiva: Sangrado carmesí (+18% poder) y mayor impulso en racha penitente.", skillEs: "Flagelo Carmesí", basePwr: 16, baseHp: 135, robe: "#7f1d1d", trim: "#fda4af", skin: "#e7b99a", skinDark: "#b47b5c" },
-      inquisitor: { es: "Inquisidor", weaponEs: "Maza del Juicio", loreEs: "“Porta el hierro consagrado donde la duda se quiebra y el silencio dicta sentencia.”", passiveEs: "Pasiva: Armadura litúrgica con defensa sólida y golpes pesados constantes.", skillEs: "Sentencia Áurea", basePwr: 15, baseHp: 150, robe: "#334155", trim: "#fde047", skin: "#e2b495", skinDark: "#ad795a" },
-      gravekeeper: { es: "Sepulturero", weaponEs: "Guadaña de Tumba", loreEs: "“Conoce el peso de cada lápida y cosecha diamantes de sangre donde otros caen.”", passiveEs: "Pasiva: Alta vitalidad (+35 HP) y +15% de Diamantes en Jefes y Raids.", skillEs: "Siega del Osario", basePwr: 14, baseHp: 185, robe: "#065f46", trim: "#6ee7b7", skin: "#d8ad90", skinDark: "#9c7055" },
-      weaver: { es: "Tejedor de Ceniza", weaponEs: "Báculo de Brasa", loreEs: "“Hila pavesas y brasas antiguas para fulminar lo que osa alzarse en la oscuridad.”", passiveEs: "Pasiva: Alta probabilidad de golpe crítico y daño arcano de alto impacto.", skillEs: "Brasa del Cáliz", basePwr: 18, baseHp: 120, robe: "#581c87", trim: "#e9d5ff", skin: "#e7b99a", skinDark: "#b47b5c" },
-      nightstalker: { es: "Acechador Nocturno", weaponEs: "Espada y Daga de Sombra", loreEs: "“Camina entre el humo de los incensarios sin dejar huella antes del segundo tajo.”", passiveEs: "Pasiva: Agilidad letal con +20% de probabilidad de asestar doble golpe.", skillEs: "Sombra Doble", basePwr: 17, baseHp: 130, robe: "#1e3a8a", trim: "#93c5fd", skin: "#dfb092", skinDark: "#a67558" }
+    window.addEventListener("error", function (e) {
+      var box = document.getElementById("logBox");
+      if (box) {
+        box.innerHTML = "<p style='color:#fca5a5'>Error en script: " + e.message + " (linea " + e.lineno + ")</p>" + box.innerHTML;
+      }
+    });
+
+    var SAVE_KEY = "cursed_crypt_2d_complete_v1";
+
+    var CLASSES = {
+      flagellant: {
+        es: "Flagelante",
+        weaponEs: "Hoja y Flagelo Carmesi",
+        loreEs: "\"Cada herida abierta en su propio manto aviva la llama carmesi contra los impuros.\"",
+        passiveEs: "Pasiva: Sangrado carmesi (+18% poder) y mayor impulso en racha penitente.",
+        skillEs: "Flagelo Carmesi",
+        basePwr: 16,
+        baseHp: 135,
+        robe: "#7f1d1d",
+        trim: "#fda4af",
+        skin: "#e7b99a",
+        skinDark: "#b47b5c"
+      },
+      inquisitor: {
+        es: "Inquisidor",
+        weaponEs: "Maza del Juicio",
+        loreEs: "\"Porta el hierro consagrado donde la duda se quiebra y el silencio dicta sentencia.\"",
+        passiveEs: "Pasiva: Armadura liturgica con defensa solida y golpes pesados constantes.",
+        skillEs: "Sentencia Aurea",
+        basePwr: 15,
+        baseHp: 150,
+        robe: "#334155",
+        trim: "#fde047",
+        skin: "#e2b495",
+        skinDark: "#ad795a"
+      },
+      gravekeeper: {
+        es: "Sepulturero",
+        weaponEs: "Guadana de Tumba",
+        loreEs: "\"Conoce el peso de cada lapida y cosecha diamantes de sangre donde otros caen.\"",
+        passiveEs: "Pasiva: Alta vitalidad (+35 HP) y +15% de Diamantes en Jefes y Raids.",
+        skillEs: "Siega del Osario",
+        basePwr: 14,
+        baseHp: 185,
+        robe: "#065f46",
+        trim: "#6ee7b7",
+        skin: "#d8ad90",
+        skinDark: "#9c7055"
+      },
+      weaver: {
+        es: "Tejedor de Ceniza",
+        weaponEs: "Baculo de Brasa",
+        loreEs: "\"Hila pavesas y brasas antiguas para fulminar lo que osa alzarse en la oscuridad.\"",
+        passiveEs: "Pasiva: Alta probabilidad de golpe critico y dano arcano de alto impacto.",
+        skillEs: "Brasa del Caliz",
+        basePwr: 18,
+        baseHp: 120,
+        robe: "#581c87",
+        trim: "#e9d5ff",
+        skin: "#e7b99a",
+        skinDark: "#b47b5c"
+      },
+      nightstalker: {
+        es: "Acechador Nocturno",
+        weaponEs: "Espada y Daga de Sombra",
+        loreEs: "\"Camina entre el humo de los incensarios sin dejar huella antes del segundo tajo.\"",
+        passiveEs: "Pasiva: Agilidad letal con +20% de probabilidad de asestar doble golpe.",
+        skillEs: "Sombra Doble",
+        basePwr: 17,
+        baseHp: 130,
+        robe: "#1e3a8a",
+        trim: "#93c5fd",
+        skin: "#dfb092",
+        skinDark: "#a67558"
+      }
     };
 
-    const ZONES = [
-      { id: "atrio", min: 1, max: 40, sealName: "Sello de Cera", es: "Atrio de los Cirios", mobEs: "Bárbaro de Cirios", bossEs: "Señor de la Cera Ardiente", npcName: "Fray Malakor", npcLine: "Rompe el Sello de Cera y salta a las repisas para esquivar proyectiles.", bgTop: "#1a1129", bgBot: "#08060e", stone: "#2d2342", mortar: "#0e0a17", torch: "#f59e0b", enemyType: "barbarian" },
-      { id: "osario", min: 41, max: 80, sealName: "Sello del Eco", es: "Osario del Silencio", mobEs: "Hechicero Óseo", bossEs: "Archimago de Huesos Rotos", npcName: "Sor Vespera", npcLine: "En el osario, el doble salto y el Dash cruzan las embestidas.", bgTop: "#0f2226", bgBot: "#060b0d", stone: "#1d383d", mortar: "#0a1316", torch: "#34d399", enemyType: "warlock" },
-      { id: "catacumbas", min: 81, max: 140, sealName: "Sello Carmesí", es: "Catacumbas de Sangre", mobEs: "Verdugo Carmesí", bossEs: "Verdugo del Cáliz Rojo", npcName: "Maestro Thalos", npcLine: "Cada sello roto fortalece tu filo en toda la cripta.", bgTop: "#2c0d1b", bgBot: "#090307", stone: "#421629", mortar: "#14060c", torch: "#fb7185", enemyType: "knight" },
-      { id: "abismo", min: 141, max: 200, sealName: "Sello del Último Aliento", es: "Abismo del Penitente", mobEs: "Draco de Ceniza", bossEs: "Soberano del Último Sello", npcName: "Oráculo de Ceniza", npcLine: "Quien alcanza el abismo mira el sello final de la cripta.", bgTop: "#200f38", bgBot: "#06040c", stone: "#321952", mortar: "#0e0718", torch: "#c084fc", enemyType: "drake" }
+    var ZONES = [
+      { id: "atrio", min: 1, max: 40, sealName: "Sello de Cera", es: "Atrio de los Cirios", mobEs: "Barbaro de Cirios", bossEs: "Senor de la Cera Ardiente", npcName: "Fray Malakor", npcLine: "Rompe el Sello de Cera y salta a las repisas para esquivar proyectiles.", bgTop: "#1a1129", bgBot: "#08060e", stone: "#2d2342", mortar: "#0e0a17", torch: "#f59e0b", enemyType: "barbarian" },
+      { id: "osario", min: 41, max: 80, sealName: "Sello del Eco", es: "Osario del Silencio", mobEs: "Hechicero Oseo", bossEs: "Archimago de Huesos Rotos", npcName: "Sor Vespera", npcLine: "En el osario, el doble salto y el Dash cruzan las embestidas.", bgTop: "#0f2226", bgBot: "#060b0d", stone: "#1d383d", mortar: "#0a1316", torch: "#34d399", enemyType: "warlock" },
+      { id: "catacumbas", min: 81, max: 140, sealName: "Sello Carmesi", es: "Catacumbas de Sangre", mobEs: "Verdugo Carmesi", bossEs: "Verdugo del Caliz Rojo", npcName: "Maestro Thalos", npcLine: "Cada sello roto fortalece tu filo en toda la cripta.", bgTop: "#2c0d1b", bgBot: "#090307", stone: "#421629", mortar: "#14060c", torch: "#fb7185", enemyType: "knight" },
+      { id: "abismo", min: 141, max: 200, sealName: "Sello del Ultimo Aliento", es: "Abismo del Penitente", mobEs: "Draco de Ceniza", bossEs: "Soberano del Ultimo Sello", npcName: "Oraculo de Ceniza", npcLine: "Quien alcanza el abismo mira el sello final de la cripta.", bgTop: "#200f38", bgBot: "#06040c", stone: "#321952", mortar: "#0e0718", torch: "#c084fc", enemyType: "drake" }
     ];
 
-    const DIFFS = { normal: { mult: 1.0, dropBonus: 1.0, es: "Normal" }, nightmare: { mult: 1.6, dropBonus: 1.45, es: "Pesadilla" }, abyssal: { mult: 2.4, dropBonus: 2.0, es: "Abisal" } };
-    const RARITIES = [
-      { id: "comun", labelEs: "Común", mult: 1.0, cls: "r-comun", color: "#cbd5e1" },
+    var DIFFS = {
+      normal: { mult: 1.0, dropBonus: 1.0, es: "Normal" },
+      nightmare: { mult: 1.6, dropBonus: 1.45, es: "Pesadilla" },
+      abyssal: { mult: 2.4, dropBonus: 2.0, es: "Abisal" }
+    };
+
+    var RARITIES = [
+      { id: "comun", labelEs: "Comun", mult: 1.0, cls: "r-comun", color: "#cbd5e1" },
       { id: "raro", labelEs: "Raro", mult: 1.45, cls: "r-raro", color: "#34d399" },
-      { id: "epico", labelEs: "Épico", mult: 2.0, cls: "r-epico", color: "#c084fc" },
+      { id: "epico", labelEs: "Epico", mult: 2.0, cls: "r-epico", color: "#c084fc" },
       { id: "excelente", labelEs: "Excelente", mult: 2.8, cls: "r-excelente", color: "#38bdf8" }
     ];
-    const SIZE_SCALE = { slender: 0.92, standard: 1.02, massive: 1.14 };
-    const PLATFORMS = [{ x1: 120, x2: 245, y: 146 }, { x1: 315, x2: 455, y: 122 }];
+
+    var SIZE_SCALE = { slender: 0.92, standard: 1.02, massive: 1.14 };
+    var PLATFORMS = [{ x1: 120, x2: 245, y: 146 }, { x1: 315, x2: 455, y: 122 }];
 
     function defaultState() {
       return {
-        auto: true, name: "Kaelen", charClass: "flagellant", hairColor: "#e2e8f0", bodySize: "standard", trait: "scar",
-        level: 1, bonusPwr: 0, bonusHp: 0, diamonds: 44, pvp: 1000, diff: "normal", skillCd: 0, combo: 0, comboTimer: 0,
-        relics: { doubleJump: true, shadowDash: true, bloodSeal: false }, brokenSeals: [],
+        auto: true,
+        name: "Kaelen",
+        charClass: "flagellant",
+        hairColor: "#e2e8f0",
+        bodySize: "standard",
+        trait: "scar",
+        level: 1,
+        bonusPwr: 0,
+        bonusHp: 0,
+        diamonds: 44,
+        pvp: 1000,
+        diff: "normal",
+        skillCd: 0,
+        combo: 0,
+        comboTimer: 0,
+        relics: { doubleJump: true, shadowDash: true, bloodSeal: false },
+        brokenSeals: [],
         equippedWeapon: { id: "sw", name: "Espada de Ceniza", slot: "weapon", rarity: "comun", power: 6 },
         equippedArmor: { id: "sa", name: "Sayal de Novicio", slot: "armor", rarity: "comun", power: 5 },
         bag: [
@@ -385,37 +679,844 @@
           { id: "i2", name: "Coraza de Penitente", slot: "armor", rarity: "epico", power: 19 }
         ],
         market: [
-          { id: "m1", seller: "Vael_99", name: "Cáliz de Sangre", slot: "weapon", rarity: "raro", power: 16, price: 24 },
-          { id: "m2", seller: "Morwenna", name: "Guadaña del Ocaso", slot: "weapon", rarity: "epico", power: 28, price: 52 },
+          { id: "m1", seller: "Vael_99", name: "Caliz de Sangre", slot: "weapon", rarity: "raro", power: 16, price: 24 },
+          { id: "m2", seller: "Morwenna", name: "Guadana del Ocaso", slot: "weapon", rarity: "epico", power: 28, price: 52 },
           { id: "m3", seller: "DorianX", name: "Sello del Abismo", slot: "armor", rarity: "excelente", power: 42, price: 95 }
         ],
-        mob: { name: "Bárbaro de Cirios Nv.1", hp: 73, maxHp: 73, isRaid: false, isBoss: false, phase: "ACECHO" },
+        mob: { name: "Barbaro de Cirios Nv.1", hp: 73, maxHp: 73, isRaid: false, isBoss: false, phase: "ACECHO" },
         allyHp: 135,
-        logs: ["Cursed Crypt listo. Salta entre repisas, usa Dash y rompe sellos."]
+        logs: ["Cursed Crypt 2D listo. Usa A/D para moverte, W/Espacio para saltar, Shift para Dash y J para golpear."]
       };
     }
 
-    let state = loadState();
-    let keys = {};
-    let anim = { t: 0, px: 215, py: 184, vx: 0, vy: 0, grounded: true, jumpsUsed: 0, dropTimer: 0, facing: 1, dashTimer: 0, dashCd: 0, invuln: 0, ghosts: [], allyRecoil: 0, mobRecoil: 0, slash: null, projs: [], atkTimer: 2.2, parts: [], floats: [], npcBubble: null };
+    var state = loadState();
+    var keys = {};
+    var anim = {
+      t: 0, px: 215, py: 184, vx: 0, vy: 0, grounded: true, jumpsUsed: 0,
+      dropTimer: 0, facing: 1, dashTimer: 0, dashCd: 0, invuln: 0,
+      allyRecoil: 0, mobRecoil: 0, slash: null, projs: [], atkTimer: 2.2,
+      parts: [], floats: [], npcBubble: null
+    };
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
+        var raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return defaultState();
-        const p = JSON.parse(raw);
-        return { ...defaultState(), ...p, relics: { ...defaultState().relics, ...(p.relics || {}) }, brokenSeals: Array.isArray(p.brokenSeals) ? p.brokenSeals : [], bag: Array.isArray(p.bag) && p.bag.length ? p.bag : defaultState().bag, market: Array.isArray(p.market) && p.market.length ? p.market : defaultState().market };
-      } catch { return defaultState(); }
+        var p = JSON.parse(raw);
+        var base = defaultState();
+        return {
+          auto: typeof p.auto === "boolean" ? p.auto : base.auto,
+          name: p.name || base.name,
+          charClass: CLASSES[p.charClass] ? p.charClass : base.charClass,
+          hairColor: p.hairColor || base.hairColor,
+          bodySize: SIZE_SCALE[p.bodySize] ? p.bodySize : base.bodySize,
+          trait: p.trait || base.trait,
+          level: Math.max(1, Math.min(200, Number(p.level) || 1)),
+          bonusPwr: Number(p.bonusPwr) || 0,
+          bonusHp: Number(p.bonusHp) || 0,
+          diamonds: Number(p.diamonds) || 44,
+          pvp: Number(p.pvp) || 1000,
+          diff: DIFFS[p.diff] ? p.diff : "normal",
+          skillCd: Number(p.skillCd) || 0,
+          combo: Number(p.combo) || 0,
+          comboTimer: Number(p.comboTimer) || 0,
+          relics: {
+            doubleJump: true,
+            shadowDash: true,
+            bloodSeal: Boolean(p.relics && p.relics.bloodSeal)
+          },
+          brokenSeals: Array.isArray(p.brokenSeals) ? p.brokenSeals : [],
+          equippedWeapon: p.equippedWeapon || base.equippedWeapon,
+          equippedArmor: p.equippedArmor || base.equippedArmor,
+          bag: Array.isArray(p.bag) && p.bag.length ? p.bag : base.bag,
+          market: Array.isArray(p.market) && p.market.length ? p.market : base.market,
+          mob: p.mob || base.mob,
+          allyHp: Number(p.allyHp) || base.allyHp,
+          logs: Array.isArray(p.logs) && p.logs.length ? p.logs : base.logs
+        };
+      } catch (e) {
+        return defaultState();
+      }
     }
-    function saveState() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} }
-    function getZone(lvl) { const n = Math.max(1, Math.min(200, Number(lvl) || 1)); return ZONES.find(z => n >= z.min && n <= z.max) || ZONES[0]; }
-    function getComboMult() { return 1 + Math.min(25, state.combo || 0) * (state.charClass === "flagellant" ? 0.045 : 0.03); }
+
+    function saveState() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getZone(lvl) {
+      var n = Math.max(1, Math.min(200, Number(lvl) || 1));
+      for (var i = 0; i < ZONES.length; i++) {
+        if (n >= ZONES[i].min && n <= ZONES[i].max) return ZONES[i];
+      }
+      return ZONES[0];
+    }
+
+    function getComboMult() {
+      var rate = state.charClass === "flagellant" ? 0.045 : 0.03;
+      return 1 + Math.min(25, state.combo || 0) * rate;
+    }
+
     function getTotalPower() {
-      const c = CLASSES[state.charClass] || CLASSES.flagellant;
-      return Math.round((c.basePwr + state.bonusPwr + (state.relics?.bloodSeal ? 12 : 0) + (state.brokenSeals?.length || 0) * 5 + (state.equippedWeapon?.power || 0) + Math.round((state.equippedArmor?.power || 0) * 0.45) + state.level * 1.4) * getComboMult());
+      var c = CLASSES[state.charClass] || CLASSES.flagellant;
+      var wPwr = state.equippedWeapon ? Number(state.equippedWeapon.power) || 0 : 0;
+      var aPwr = state.equippedArmor ? Math.round((Number(state.equippedArmor.power) || 0) * 0.45) : 0;
+      var sealBonus = (state.relics && state.relics.bloodSeal ? 12 : 0) + ((state.brokenSeals && state.brokenSeals.length) || 0) * 5;
+      return Math.round((c.basePwr + state.bonusPwr + sealBonus + wPwr + aPwr + state.level * 1.4) * getComboMult());
     }
+
     function getMaxHp() {
-      const c = CLASSES[state.charClass] || CLASSES.flagellant;
-      return Math.round(c.baseHp + state.bonusHp + (state.relics?.bloodSeal ? 30 : 0) + Math.round((state.equippedArmor?.power || 0) * 1.6) + Math.round((state.equippedWeapon?.power || 0) * 0.5) + state.level * 5);
+      var c = CLASSES[state.charClass] || CLASSES.flagellant;
+      var aHp = state.equippedArmor ? Math.round((Number(state.equippedArmor.power) || 0) * 1.6) : 0;
+      var wHp = state.equippedWeapon ? Math.round((Number(state.equippedWeapon.power) || 0) * 0.5) : 0;
+      var sealHp = state.relics && state.relics.bloodSeal ? 30 : 0;
+      return Math.round(c.baseHp + state.bonusHp + sealHp + aHp + wHp + state.level * 5);
     }
-    function addLog(msg) { state.logs.unshift(msg); if (state
+
+    function addLog(msg) {
+      state.logs.unshift(msg);
+      if (state.logs.length > 40) state.logs.pop();
+      renderLog();
+      saveState();
+    }
+
+    function getPhase(hp, maxHp, isBoss, isRaid) {
+      if (!isBoss && !isRaid) return "ACECHO";
+      return hp / Math.max(1, maxHp) > 0.5 ? "FASE I · EMBESTIDA" : "FASE II · FURIA DE CRIPTA";
+    }
+
+    function spawnMob(lvl, mode) {
+      var currentLvl = typeof lvl === "number" ? lvl : state.level;
+      var currentMode = mode || "normal";
+      var z = getZone(currentLvl);
+      var d = DIFFS[state.diff] || DIFFS.normal;
+      var isBoss = currentMode === "boss";
+      var isRaid = currentMode === "raid";
+      var mult = isBoss ? 4.4 : isRaid ? 3.2 : 1.0;
+      var baseHp = Math.round((55 + currentLvl * 18) * d.mult * mult);
+      state.mob = {
+        name: isBoss ? "JEFE · " + z.bossEs + " Nv." + currentLvl : isRaid ? "RAID · " + z.mobEs + " Nv." + currentLvl : z.mobEs + " Nv." + currentLvl,
+        hp: baseHp,
+        maxHp: baseHp,
+        isRaid: isRaid,
+        isBoss: isBoss,
+        phase: getPhase(baseHp, baseHp, isBoss, isRaid)
+      };
+      anim.projs = [];
+    }
+
+    function toggleAuto() {
+      state.auto = !state.auto;
+      saveState();
+      document.getElementById("btnAuto").textContent = "Auto-Farmeo: " + (state.auto ? "ON" : "OFF");
+    }
+
+    function addDiamonds() {
+      state.diamonds += 50;
+      addLog("Obtuviste +50 Diamantes de Sangre.");
+      renderAll();
+    }
+
+    function resetSave() {
+      state = defaultState();
+      spawnMob(1, "normal");
+      saveState();
+      renderAll();
+    }
+
+    function applyClassPreset() {
+      state.charClass = document.getElementById("charClass").value;
+      updateCustom();
+    }
+
+    function updateCustom() {
+      var name = document.getElementById("charName").value.trim() || "Kaelen";
+      var clsKey = document.getElementById("charClass").value;
+      var c = CLASSES[clsKey] || CLASSES.flagellant;
+      state.name = name;
+      state.charClass = clsKey;
+      state.hairColor = document.getElementById("hairColor").value;
+      state.bodySize = document.getElementById("bodySize").value;
+      state.trait = document.getElementById("charTrait").value;
+
+      document.getElementById("loreQuote").textContent = c.loreEs;
+      document.getElementById("prevTitle").textContent = name;
+      document.getElementById("prevMeta").textContent = c.es + " · " + document.getElementById("bodySize").selectedOptions[0].text;
+      document.getElementById("prevTrait").textContent = "Rasgo: " + document.getElementById("charTrait").selectedOptions[0].text;
+      document.getElementById("prevWeapon").textContent = "Arma: " + c.weaponEs;
+      document.getElementById("classPassiveBox").innerHTML = "<strong>" + c.weaponEs + ":</strong> " + c.passiveEs;
+      drawAvatar();
+      renderHud();
+    }
+
+    function confirmCharacter() {
+      updateCustom();
+      state.allyHp = getMaxHp();
+      addLog("Consagraste a " + state.name + ", " + CLASSES[state.charClass].es + ".");
+      saveState();
+      renderAll();
+    }
+
+    function upgradeStat(t) {
+      if (state.diamonds < 10) { addLog("Necesitas 10 ◆ en el Altar."); return; }
+      state.diamonds -= 10;
+      if (t === "pwr") {
+        state.bonusPwr += 6;
+        addLog("Forjaste el filo: +6 Poder.");
+      } else {
+        state.bonusHp += 25;
+        state.allyHp = Math.min(getMaxHp(), state.allyHp + 25);
+        addLog("Consagraste vitalidad: +25 HP.");
+      }
+      renderAll();
+    }
+
+    function unlockRelic() {
+      if (state.relics && state.relics.bloodSeal) { addLog("Ya despertaste el Sello Carmesi."); return; }
+      if (state.diamonds < 15) { addLog("Necesitas 15 ◆ para despertar el Sello Carmesi."); return; }
+      state.diamonds -= 15;
+      state.relics.bloodSeal = true;
+      state.allyHp = getMaxHp();
+      addLog("Sello Carmesi despertado! (+12 PWR, +30 HP).");
+      renderAll();
+    }
+
+    function temperEquippedWeapon() {
+      if (!state.equippedWeapon) return;
+      if (state.diamonds < 12) { addLog("Necesitas 12 ◆ para templar tu arma."); return; }
+      state.diamonds -= 12;
+      state.equippedWeapon.power += 5;
+      addLog("Templaste " + state.equippedWeapon.name + " (+5 Poder).");
+      renderAll();
+    }
+
+    function changeZone(v) {
+      state.level = Math.max(1, Math.min(200, Number(v) || 1));
+      spawnMob(state.level, "normal");
+      anim.npcBubble = null;
+      addLog("Entraste a " + getZone(state.level).es + ".");
+      renderAll();
+    }
+
+    function changeDiff(v) {
+      if (DIFFS[v]) {
+        state.diff = v;
+        spawnMob(state.level, state.mob.isBoss ? "boss" : state.mob.isRaid ? "raid" : "normal");
+        renderAll();
+      }
+    }
+
+    function stepZoneLevel() {
+      state.level = state.level >= 200 ? 1 : state.level + 1;
+      document.getElementById("zoneSelect").value = String(getZone(state.level).min);
+      spawnMob(state.level, "normal");
+      renderAll();
+    }
+
+    function summonBoss() {
+      spawnMob(state.level, "boss");
+      addLog("Jefe de Region invocado en Nv. " + state.level + "!");
+      renderAll();
+    }
+
+    function summonRaid() {
+      spawnMob(state.level, "raid");
+      addLog("RAID invocado en Nv. " + state.level + "!");
+      renderAll();
+    }
+
+    function talkToNpc() {
+      var z = getZone(state.level);
+      anim.npcBubble = { speaker: z.npcName, text: z.npcLine, ttl: 7 };
+      addLog(z.npcName + ": \"" + z.npcLine + "\"");
+    }
+
+    function spawnFloat(x, y, text, color) {
+      anim.floats.push({ x: x, y: y, text: text, color: color || "#f4efe6", life: 1 });
+    }
+
+    function spawnBurst(x, y, color, count) {
+      for (var i = 0; i < count; i++) {
+        var a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        var s = 36 + Math.random() * 75;
+        anim.parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 22, r: 3 + Math.random() * 2, color: color, life: 0.6 });
+      }
+    }
+
+    function triggerJump() {
+      if (anim.grounded || anim.jumpsUsed < 2) {
+        anim.vy = anim.jumpsUsed === 0 ? -325 : -295;
+        anim.grounded = false;
+        anim.jumpsUsed += 1;
+        spawnBurst(anim.px, anim.py + 28, anim.jumpsUsed > 1 ? "#34d399" : "#a39bb5", 7);
+      }
+    }
+
+    function triggerDropPlatform() {
+      if (anim.py < 180) { anim.dropTimer = 0.22; anim.grounded = false; anim.py += 4; }
+    }
+
+    function triggerDash() {
+      if (anim.dashCd > 0) return;
+      anim.dashTimer = 0.16;
+      anim.dashCd = 0.65;
+      anim.invuln = 0.25;
+      anim.vx = (anim.facing || 1) * 520;
+      anim.vy = 0;
+      spawnBurst(anim.px, anim.py, "#38bdf8", 12);
+    }
+
+    function findRarity(id) {
+      for (var i = 0; i < RARITIES.length; i++) {
+        if (RARITIES[i].id === id) return RARITIES[i];
+      }
+      return RARITIES[0];
+    }
+
+    function combatTick(isSkill) {
+      state.combo = Math.min(25, (state.combo || 0) + 1);
+      state.comboTimer = 4.5;
+      var pwr = getTotalPower();
+      var wR = findRarity(state.equippedWeapon && state.equippedWeapon.rarity);
+      var crit = Math.random() < (state.charClass === "weaver" ? 0.28 : 0.14);
+      var dmg = Math.round(pwr * (isSkill ? 2.15 : 1) * (!anim.grounded ? 1.15 : 1) * (crit ? 1.55 : 1) * (0.9 + Math.random() * 0.2));
+      if (state.charClass === "flagellant") dmg += Math.round(pwr * 0.18);
+      if (state.charClass === "nightstalker" && Math.random() < 0.2) dmg += Math.round(pwr * 0.65);
+
+      state.mob.hp = Math.max(0, state.mob.hp - dmg);
+      state.mob.phase = getPhase(state.mob.hp, state.mob.maxHp, state.mob.isBoss, state.mob.isRaid);
+      anim.allyRecoil = 10;
+      anim.mobRecoil = 12;
+      anim.slash = { x: 458, y: 180, color: isSkill ? "#38bdf8" : wR.color, life: 0.24, isSkill: isSkill };
+      spawnBurst(480, 176, isSkill ? "#38bdf8" : wR.color, isSkill ? 18 : 10);
+      spawnFloat(462, 132, "-" + dmg + (crit ? "!" : ""), crit ? "#facc15" : "#fca5a5");
+
+      if (state.mob.hp <= 0) {
+        var z = getZone(state.level);
+        var d = DIFFS[state.diff] || DIFFS.normal;
+        var baseReward = state.mob.isBoss ? 22 : state.mob.isRaid ? 12 : 2;
+        var classBonus = state.charClass === "gravekeeper" && (state.mob.isBoss || state.mob.isRaid) ? 1.15 : 1;
+        var gained = Math.max(1, Math.round(baseReward * d.dropBonus * classBonus * (0.85 + Math.random() * 0.45)));
+        state.diamonds += gained;
+
+        if (state.mob.isBoss && state.brokenSeals.indexOf(z.id) === -1) {
+          state.brokenSeals.push(z.id);
+          addLog("Sello roto! " + z.sealName + " quebrado (+5 Poder permanente).");
+        }
+
+        if (Math.random() < (state.mob.isBoss ? 0.9 : state.mob.isRaid ? 0.65 : 0.42)) {
+          var maxR = state.level > 80 ? 4 : 3;
+          var rar = RARITIES[Math.floor(Math.random() * maxR)];
+          var slot = Math.random() < 0.5 ? "weapon" : "armor";
+          var itemPwr = Math.round((8 + state.level * 1.1) * rar.mult);
+          var itemName = (slot === "weapon" ? "Mandoble" : "Coraza") + " de " + z.es.split(" ")[0];
+          state.bag.unshift({ id: "l_" + Date.now() + "_" + Math.floor(Math.random() * 999), name: itemName, slot: slot, rarity: rar.id, power: itemPwr });
+          if (state.bag.length > 24) state.bag.pop();
+          addLog("Abatiste a " + state.mob.name + ": +" + gained + " ◆ y [" + rar.labelEs + "] " + itemName + " (+" + itemPwr + ").");
+        } else {
+          addLog("Abatiste a " + state.mob.name + ": +" + gained + " ◆ (Racha x" + state.combo + ").");
+        }
+
+        if (state.level < 200 && Math.random() < 0.35) state.level += 1;
+        spawnMob(state.level, "normal");
+      }
+
+      if (state.skillCd > 0) state.skillCd -= 1;
+      saveState();
+      renderAll();
+    }
+
+    function useClassSkill() {
+      if (state.skillCd > 0) { addLog("Enfriamiento (" + state.skillCd + ")."); return; }
+      state.skillCd = 3;
+      triggerDash();
+      combatTick(true);
+    }
+
+    function duelPvp() {
+      var p = getTotalPower();
+      if (p >= Math.round(p * (0.75 + Math.random() * 0.55))) {
+        state.pvp += 18;
+        state.diamonds += 6;
+        addLog("Victoria PvP (+18 Rating, +6 ◆).");
+      } else {
+        state.pvp = Math.max(500, state.pvp - 12);
+        addLog("Derrota PvP (-12 Rating).");
+      }
+      renderAll();
+    }
+
+    function equipItem(id) {
+      var idx = -1;
+      for (var i = 0; i < state.bag.length; i++) {
+        if (state.bag[i].id === id) { idx = i; break; }
+      }
+      if (idx === -1) return;
+      var it = state.bag.splice(idx, 1)[0];
+      if (it.slot === "armor") {
+        if (state.equippedArmor) state.bag.unshift(state.equippedArmor);
+        state.equippedArmor = it;
+      } else {
+        if (state.equippedWeapon) state.bag.unshift(state.equippedWeapon);
+        state.equippedWeapon = it;
+      }
+      state.allyHp = getMaxHp();
+      addLog("Equipaste " + it.name + " (+" + it.power + ").");
+      renderAll();
+    }
+
+    function buyMarketItem(id) {
+      var idx = -1;
+      for (var i = 0; i < state.market.length; i++) {
+        if (state.market[i].id === id) { idx = i; break; }
+      }
+      if (idx === -1) return;
+      var m = state.market[idx];
+      if (state.diamonds < m.price) { addLog("Diamantes insuficientes."); return; }
+      state.diamonds -= m.price;
+      state.market.splice(idx, 1);
+      state.bag.unshift({ id: "mb_" + Date.now(), name: m.name, slot: m.slot || "weapon", rarity: m.rarity, power: m.power });
+      state.market.push({ id: "m_" + Date.now(), seller: "Kael_Shadow", name: "Hoja de Ceniza", slot: "weapon", rarity: "raro", power: Math.round(12 + state.level * 0.9), price: 26 });
+      addLog("Adquiriste " + m.name + " por " + m.price + " ◆.");
+      renderAll();
+    }
+
+    function renderHud() {
+      var c = CLASSES[state.charClass] || CLASSES.flagellant;
+      var z = getZone(state.level);
+      var maxHp = getMaxHp();
+      state.allyHp = Math.min(state.allyHp || maxHp, maxHp);
+
+      document.getElementById("hudName").textContent = state.name;
+      document.getElementById("hudClass").textContent = c.es;
+      document.getElementById("hudZone").textContent = "Nv. " + state.level + " · " + z.es.split(" ")[0];
+      document.getElementById("hudPower").textContent = String(getTotalPower());
+      document.getElementById("hudCombo").textContent = "x" + getComboMult().toFixed(2) + " (" + (state.combo || 0) + ")";
+      document.getElementById("hudDiamonds").textContent = String(state.diamonds);
+      document.getElementById("hudPvp").textContent = String(state.pvp);
+
+      document.getElementById("allyName").textContent = state.name;
+      document.getElementById("allyStats").textContent = "HP " + state.allyHp + "/" + maxHp + " · PWR " + getTotalPower();
+      document.getElementById("allyHpBar").style.width = Math.max(0, Math.min(100, (state.allyHp / maxHp) * 100)) + "%";
+
+      document.getElementById("mobName").textContent = state.mob.name;
+      document.getElementById("mobStats").textContent = "HP " + state.mob.hp + "/" + state.mob.maxHp + " · " + state.mob.phase;
+      document.getElementById("mobHpBar").style.width = Math.max(0, Math.min(100, (state.mob.hp / Math.max(1, state.mob.maxHp)) * 100)) + "%";
+      document.getElementById("btnSkill").textContent = state.skillCd > 0 ? c.skillEs + " (" + state.skillCd + ")" : c.skillEs;
+
+      var sc = (state.brokenSeals && state.brokenSeals.length) || 0;
+      var hasSeal = state.relics && state.relics.bloodSeal;
+      document.getElementById("relicStrip").innerHTML =
+        '<span class="relic-pill unlocked">✦ Doble Salto (+15% Aereo)</span>' +
+        '<span class="relic-pill unlocked">✦ Dash Sombrio</span>' +
+        '<span class="relic-pill ' + (hasSeal ? "unlocked" : "") + '">' + (hasSeal ? "✦ Sello Carmesi (+12 PWR)" : "◇ Sello Carmesi (15 ◆)") + '</span>' +
+        '<span class="relic-pill ' + (sc > 0 ? "unlocked" : "") + '">❖ Sellos Rotos: ' + sc + '/4 (+' + (sc * 5) + ' PWR)</span>';
+    }
+
+    function renderLists() {
+      var w = state.equippedWeapon;
+      var a = state.equippedArmor;
+      var rw = findRarity(w && w.rarity);
+      var ra = findRarity(a && a.rarity);
+      document.getElementById("equippedSummary").innerHTML =
+        '<div>Arma: <strong class="' + rw.cls + '">' + (w ? w.name : "Ninguna") + '</strong> (+' + (w ? w.power : 0) + ')</div>' +
+        '<div>Armadura: <strong class="' + ra.cls + '">' + (a ? a.name : "Ninguna") + '</strong> (+' + (a ? a.power : 0) + ')</div>';
+
+      var bagHtml = "";
+      for (var i = 0; i < state.bag.length; i++) {
+        var it = state.bag[i];
+        var r = findRarity(it.rarity);
+        bagHtml += '<div class="row-item"><div><span class="' + r.cls + '"><strong>' + it.name + '</strong></span><div style="color:var(--muted);font-size:0.76rem;">' + (it.slot === "armor" ? "Armadura" : "Arma") + ' · ' + r.labelEs + ' · +' + it.power + '</div></div><button onclick="equipItem(\'' + it.id + '\')">Equipar</button></div>';
+      }
+      document.getElementById("bagList").innerHTML = bagHtml;
+
+      var mktHtml = "";
+      for (var j = 0; j < state.market.length; j++) {
+        var m = state.market[j];
+        var mr = findRarity(m.rarity);
+        mktHtml += '<div class="row-item"><div><span class="' + mr.cls + '"><strong>' + m.name + '</strong></span><div style="color:var(--muted);font-size:0.76rem;">Peregrino: ' + m.seller + ' · +' + m.power + '</div></div><button onclick="buyMarketItem(\'' + m.id + '\')">' + m.price + ' ◆</button></div>';
+      }
+      document.getElementById("marketList").innerHTML = mktHtml;
+    }
+
+    function renderLog() {
+      var html = "";
+      for (var i = 0; i < state.logs.length; i++) {
+        html += "<p>• " + state.logs[i] + "</p>";
+      }
+      document.getElementById("logBox").innerHTML = html;
+    }
+
+    function renderAll() {
+      document.getElementById("charName").value = state.name;
+      document.getElementById("charClass").value = state.charClass;
+      document.getElementById("hairColor").value = state.hairColor;
+      document.getElementById("bodySize").value = state.bodySize;
+      document.getElementById("charTrait").value = state.trait;
+      document.getElementById("diffSelect").value = state.diff;
+      document.getElementById("zoneSelect").value = String(getZone(state.level).min);
+      document.getElementById("btnAuto").textContent = "Auto-Farmeo: " + (state.auto ? "ON" : "OFF");
+      updateCustom();
+      renderHud();
+      renderLists();
+      renderLog();
+    }
+
+    function px(ctx, x, y, w, h, c) {
+      ctx.fillStyle = c;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawHero(ctx, x, y, o) {
+      var ink = "#09070e";
+      var robe = o.armorColor || o.robe;
+      var edge = o.weaponColor || o.trim;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.translate(Math.round(x - (o.recoil || 0)), Math.round(y + (o.bob || 0)));
+      ctx.scale((o.scale || 1) * 2.25, (o.scale || 1) * 2.25);
+
+      px(ctx, -10, 15, 20, 3, "rgba(0,0,0,0.72)");
+      px(ctx, -9, -6, 6, 18, ink);
+      px(ctx, -8, -5, 4, 16, robe);
+      px(ctx, -6, 6, 5, 9, ink);
+      px(ctx, -5, 7, 3, 7, o.skin);
+      px(ctx, 1, 6, 5, 9, ink);
+      px(ctx, 2, 7, 3, 7, o.skinDark);
+      px(ctx, -7, -7, 14, 14, ink);
+      px(ctx, -6, -6, 12, 12, o.skin);
+      px(ctx, -5, -5, 9, 5, robe);
+      px(ctx, -5, -15, 10, 8, ink);
+      px(ctx, -4, -14, 8, 6, o.skin);
+      px(ctx, -7, -18, 13, 5, ink);
+      px(ctx, -6, -17, 11, 3, o.hairColor);
+      px(ctx, 1, -11, 2, 2, ink);
+
+      if (o.trait === "scar") px(ctx, 0, -13, 1, 4, "#b91c1c");
+      if (o.trait === "ash_eyes") px(ctx, 1, -11, 2, 1, "#38bdf8");
+      if (o.trait === "blood_mark") px(ctx, 1, -10, 2, 2, "#ef4444");
+
+      px(ctx, 8, -16, 4, 15, ink);
+      px(ctx, 9, -15, 2, 13, edge);
+      ctx.restore();
+    }
+
+    function drawEnemy(ctx, x, y, o) {
+      var ink = "#09070e";
+      var sc = (o.isBoss ? 1.45 : o.isRaid ? 1.24 : 1.05) * 2.25;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.translate(Math.round(x + (o.recoil || 0)), Math.round(y + (o.bob || 0)));
+      ctx.scale(sc, sc);
+
+      if (o.isBoss || o.isRaid) {
+        px(ctx, -12, -20, 24, 36, o.phase.indexOf("FASE II") !== -1 ? "rgba(239,68,68,0.22)" : "rgba(250,204,21,0.14)");
+      }
+      px(ctx, -11, 15, 22, 3, "rgba(0,0,0,0.72)");
+      px(ctx, -7, -7, 14, 22, ink);
+      px(ctx, -6, -6, 12, 12, o.enemyType === "warlock" ? "#582c8a" : "#c89678");
+      px(ctx, -7, -15, 14, 9, ink);
+      px(ctx, -6, -14, 12, 7, "#94a3b8");
+      px(ctx, -9, -18, 3, 5, "#f1f5f9");
+      px(ctx, 6, -18, 3, 5, "#f1f5f9");
+      px(ctx, -12, -16, 4, 20, ink);
+      px(ctx, -11, -15, 2, 18, "#cbd5e1");
+      if (o.isBoss) {
+        px(ctx, -7, -23, 14, 3, "#d4af37");
+        px(ctx, -1, -27, 2, 4, "#ef4444");
+      }
+      ctx.restore();
+    }
+
+    function drawAvatar() {
+      var cv = document.getElementById("avatarCanvas");
+      if (!cv || !cv.getContext) return;
+      var ctx = cv.getContext("2d");
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      var c = CLASSES[state.charClass] || CLASSES.flagellant;
+      var wR = findRarity(state.equippedWeapon && state.equippedWeapon.rarity);
+      var aR = findRarity(state.equippedArmor && state.equippedArmor.rarity);
+      drawHero(ctx, 36, 48, {
+        scale: (SIZE_SCALE[state.bodySize] || 1) * 1.12,
+        hairColor: state.hairColor,
+        robe: c.robe,
+        trim: c.trim,
+        skin: c.skin,
+        skinDark: c.skinDark,
+        armorColor: aR && aR.id !== "comun" ? aR.color : null,
+        weaponColor: wR && wR.id !== "comun" ? wR.color : null,
+        trait: state.trait,
+        bob: Math.sin(anim.t * 2.5) > 0 ? 1 : 0
+      });
+    }
+
+    function drawStage() {
+      var cv = document.getElementById("stageCanvas");
+      if (!cv || !cv.getContext) return;
+      var ctx = cv.getContext("2d");
+      var w = cv.width;
+      var h = cv.height;
+      var gY = 220;
+      var z = getZone(state.level);
+      var c = CLASSES[state.charClass] || CLASSES.flagellant;
+      var wR = findRarity(state.equippedWeapon && state.equippedWeapon.rarity);
+      var aR = findRarity(state.equippedArmor && state.equippedArmor.rarity);
+      var sealBroken = state.brokenSeals && state.brokenSeals.indexOf(z.id) !== -1;
+
+      var gr = ctx.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, z.bgTop);
+      gr.addColorStop(1, z.bgBot);
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, w, h);
+
+      for (var by = 28; by < gY; by += 18) {
+        px(ctx, 0, by, w, 2, z.mortar);
+        var off = ((by / 18) | 0) % 2 === 0 ? 0 : 24;
+        for (var bx = off; bx < w; bx += 48) {
+          px(ctx, bx, by, 2, 18, z.mortar);
+          px(ctx, bx + 2, by + 2, 44, 2, z.stone);
+        }
+      }
+
+      var torches = [132, 320, 508];
+      for (var tIdx = 0; tIdx < torches.length; tIdx++) {
+        var tx = torches[tIdx];
+        px(ctx, tx - 3, 90, 6, 7, "#fef08a");
+        px(ctx, tx - 2, 87, 4, 4, z.torch);
+        px(ctx, tx - 2, 97, 4, 10, "#e2e8f0");
+      }
+
+      for (var pIdx = 0; pIdx < PLATFORMS.length; pIdx++) {
+        var p = PLATFORMS[pIdx];
+        var pw = p.x2 - p.x1;
+        px(ctx, p.x1 - 2, p.y - 2, pw + 4, 12, "#09070e");
+        px(ctx, p.x1, p.y, pw, 8, z.stone);
+        px(ctx, p.x1, p.y, pw, 2, z.torch);
+      }
+
+      px(ctx, 562, 148, 24, 72, sealBroken ? "#16241d" : "#26162b");
+      ctx.strokeStyle = sealBroken ? "#34d399" : "#d4af37";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(562, 148, 24, 72);
+      if (!sealBroken) px(ctx, 570, 176, 8, 8, z.torch);
+
+      px(ctx, 0, gY, w, h - gY, "#120e1a");
+      px(ctx, 0, gY, w, 2, "rgba(212, 175, 55, 0.42)");
+      px(ctx, 68, gY - 40, 16, 40, "#322847");
+      px(ctx, 71, gY - 52, 10, 12, "#e3c5ad");
+
+      ctx.fillStyle = "#f4efe6";
+      ctx.font = "bold 13px monospace";
+      ctx.fillText(z.es.toUpperCase() + " · NV." + state.level + " · " + (sealBroken ? "SELLO ROTO" : z.sealName.toUpperCase()), 14, 20);
+      if (state.combo > 1) {
+        ctx.fillStyle = "#facc15";
+        ctx.fillText("RACHA x" + state.combo, w - 120, 20);
+      }
+
+      drawHero(ctx, anim.px, anim.py, {
+        scale: SIZE_SCALE[state.bodySize] || 1,
+        hairColor: state.hairColor,
+        robe: c.robe,
+        trim: c.trim,
+        skin: c.skin,
+        skinDark: c.skinDark,
+        armorColor: aR && aR.id !== "comun" ? aR.color : null,
+        weaponColor: wR && wR.id !== "comun" ? wR.color : null,
+        trait: state.trait,
+        bob: anim.grounded && Math.sin(anim.t * 3) > 0 ? 2 : 0,
+        recoil: anim.allyRecoil
+      });
+
+      drawEnemy(ctx, 480, gY - 32, {
+        enemyType: z.enemyType,
+        isBoss: state.mob.isBoss,
+        isRaid: state.mob.isRaid,
+        phase: state.mob.phase,
+        bob: Math.cos(anim.t * 2.5) > 0 ? 2 : 0,
+        recoil: anim.mobRecoil
+      });
+
+      for (var prIdx = 0; prIdx < anim.projs.length; prIdx++) {
+        var pr = anim.projs[prIdx];
+        px(ctx, pr.x - 5, pr.y - 5, 10, 10, "#09070e");
+        px(ctx, pr.x - 3, pr.y - 3, 6, 6, pr.color);
+      }
+
+      if (anim.slash) {
+        ctx.strokeStyle = anim.slash.color;
+        ctx.lineWidth = anim.slash.isSkill ? 6 : 4;
+        ctx.beginPath();
+        ctx.arc(anim.slash.x, anim.slash.y, 28, -0.9, 0.9);
+        ctx.stroke();
+      }
+
+      for (var ptIdx = 0; ptIdx < anim.parts.length; ptIdx++) {
+        var pt = anim.parts[ptIdx];
+        px(ctx, pt.x, pt.y, pt.r, pt.r, pt.color);
+      }
+
+      for (var flIdx = 0; flIdx < anim.floats.length; flIdx++) {
+        var fl = anim.floats[flIdx];
+        ctx.fillStyle = fl.color;
+        ctx.font = "bold 15px monospace";
+        ctx.fillText(fl.text, Math.round(fl.x), Math.round(fl.y));
+      }
+
+      if (anim.npcBubble) {
+        px(ctx, 46, 98, 250, 44, "#120e1b");
+        ctx.strokeStyle = z.torch;
+        ctx.strokeRect(46, 98, 250, 44);
+        ctx.fillStyle = "#f3d678";
+        ctx.font = "bold 11px monospace";
+        ctx.fillText(anim.npcBubble.speaker.toUpperCase(), 54, 113);
+        ctx.fillStyle = "#f4efe6";
+        ctx.font = "11px monospace";
+        ctx.fillText(anim.npcBubble.text.slice(0, 38), 54, 130);
+      }
+    }
+
+    window.addEventListener("keydown", function (e) {
+      keys[e.code] = true;
+      var isTyping = document.activeElement && document.activeElement.tagName === "INPUT";
+      if (!isTyping && (e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp")) {
+        e.preventDefault();
+        triggerJump();
+      }
+      if (!isTyping && (e.code === "KeyS" || e.code === "ArrowDown")) triggerDropPlatform();
+      if (!isTyping && (e.code === "ShiftLeft" || e.code === "ShiftRight" || e.code === "KeyK")) triggerDash();
+      if (!isTyping && e.code === "KeyJ") combatTick(false);
+    });
+
+    window.addEventListener("keyup", function (e) { keys[e.code] = false; });
+
+    var lastTime = performance.now();
+    var autoTimer = 0;
+
+    function loop(now) {
+      var dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      anim.t += dt;
+
+      if (anim.npcBubble) {
+        anim.npcBubble.ttl -= dt;
+        if (anim.npcBubble.ttl <= 0) anim.npcBubble = null;
+      }
+
+      if (state.combo > 0) {
+        state.comboTimer -= dt;
+        if (state.comboTimer <= 0) { state.combo = 0; renderHud(); }
+      }
+
+      var mL = keys["KeyA"] || keys["ArrowLeft"];
+      var mR = keys["KeyD"] || keys["ArrowRight"];
+      anim.dashCd = Math.max(0, anim.dashCd - dt);
+      anim.invuln = Math.max(0, anim.invuln - dt);
+      anim.dropTimer = Math.max(0, anim.dropTimer - dt);
+
+      if (anim.dashTimer > 0) anim.dashTimer -= dt;
+      else anim.vx += ((mL ? -215 : mR ? 215 : 0) - anim.vx) * Math.min(1, dt * 16);
+
+      if (mL) anim.facing = -1;
+      if (mR) anim.facing = 1;
+
+      var prevY = anim.py;
+      if (!anim.grounded) anim.vy += 880 * dt;
+      anim.px = Math.max(70, Math.min(430, anim.px + anim.vx * dt));
+      anim.py += anim.vy * dt;
+
+      var landed = false;
+      if (anim.vy >= 0 && anim.dropTimer <= 0) {
+        for (var i = 0; i < PLATFORMS.length; i++) {
+          var p = PLATFORMS[i];
+          if (anim.px >= p.x1 && anim.px <= p.x2 && prevY + 34 <= p.y + 4 && anim.py + 34 >= p.y) {
+            anim.py = p.y - 34;
+            anim.vy = 0;
+            anim.grounded = true;
+            anim.jumpsUsed = 0;
+            landed = true;
+            break;
+          }
+        }
+      }
+
+      if (!landed) {
+        if (anim.py >= 184) {
+          anim.py = 184;
+          anim.vy = 0;
+          anim.grounded = true;
+          anim.jumpsUsed = 0;
+        } else {
+          anim.grounded = false;
+        }
+      }
+
+      anim.atkTimer -= dt;
+      if (anim.atkTimer <= 0) {
+        anim.atkTimer = state.mob.isBoss ? 1.85 : 2.6;
+        var z = getZone(state.level);
+        var dMult = (DIFFS[state.diff] && DIFFS[state.diff].mult) || 1;
+        anim.projs.push({
+          x: 455,
+          y: Math.random() < 0.45 ? 156 : 184,
+          vx: state.mob.isBoss ? -185 : -135,
+          color: z.torch,
+          dmg: Math.max(4, Math.round((6 + state.level * 0.9) * dMult))
+        });
+      }
+
+      var keptProjs = [];
+      for (var k = 0; k < anim.projs.length; k++) {
+        var pr = anim.projs[k];
+        pr.x += pr.vx * dt;
+        if (Math.abs(pr.x - anim.px) < 18 && Math.abs(pr.y - anim.py) < 24) {
+          if (anim.invuln <= 0) {
+            state.allyHp = Math.max(20, state.allyHp - pr.dmg);
+            spawnFloat(anim.px, anim.py - 46, "-" + pr.dmg, "#fb7185");
+            renderHud();
+          } else {
+            spawnFloat(anim.px, anim.py - 46, "ESQUIVADO", "#38bdf8");
+          }
+        } else if (pr.x > 40) {
+          keptProjs.push(pr);
+        }
+      }
+      anim.projs = keptProjs;
+
+      anim.allyRecoil = Math.max(0, anim.allyRecoil - dt * 45);
+      anim.mobRecoil = Math.max(0, anim.mobRecoil - dt * 55);
+      if (anim.slash) { anim.slash.life -= dt; if (anim.slash.life <= 0) anim.slash = null; }
+
+      var keptParts = [];
+      for (var pa = 0; pa < anim.parts.length; pa++) {
+        var pt = anim.parts[pa];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life > 0) keptParts.push(pt);
+      }
+      anim.parts = keptParts;
+
+      var keptFloats = [];
+      for (var fl = 0; fl < anim.floats.length; fl++) {
+        var f = anim.floats[fl];
+        f.y -= 32 * dt;
+        f.life -= dt;
+        if (f.life > 0) keptFloats.push(f);
+      }
+      anim.floats = keptFloats;
+
+      if (state.auto) {
+        autoTimer += dt;
+        if (autoTimer >= 1.6) { autoTimer = 0; combatTick(false); }
+      }
+
+      drawAvatar();
+      drawStage();
+      requestAnimationFrame(loop);
+    }
+
+    spawnMob(state.level, "normal");
+    renderAll();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
